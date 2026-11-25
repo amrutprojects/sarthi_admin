@@ -181,7 +181,7 @@ export default function RegistrationsPage() {
                         <div className="tw-text-xs tw-text-ink-muted">{r.unmasked?.email ?? r.email}</div>
                       </td>
                       <td>{r.centreName ?? r.centreCode ?? '—'}</td>
-                      <td>{r.trackName ?? 'To be confirmed'}</td>
+                      <td>{r.trackName ?? r.trackCode ?? 'To be confirmed'}</td>
                       <td className="mono">{r.unmasked?.mobile ?? r.mobile ?? '—'}</td>
                       <td className="mono tw-whitespace-nowrap">{r.unmasked?.aadhaar ?? r.aadhaar ?? '—'}</td>
                       <td className="tw-whitespace-nowrap">{fmtDateTime(r.createdAt)}</td>

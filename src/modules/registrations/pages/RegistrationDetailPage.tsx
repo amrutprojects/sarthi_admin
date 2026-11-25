@@ -390,7 +390,7 @@ export default function RegistrationDetailPage() {
                 <KvList
                   pairs={[
                     ['Course district', r.centreName ?? r.centreCode ?? '—'],
-                    ['Technology', r.trackName ?? r.trackSourceValue],
+                    ['Technology', r.trackName ?? (r.trackSourceValue || r.trackCode)],
                     ['Education qualification', r.educationQualification],
                     ['Declaration accepted', r.declarationAccepted ? 'Yes' : 'No'],
                     ['Registration no.', <span className="mono">{r.registrationNumber ?? '—'}</span>],

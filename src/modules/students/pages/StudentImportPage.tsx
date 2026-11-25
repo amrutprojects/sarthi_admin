@@ -469,7 +469,7 @@ function StudentsTab({ reference }: { reference: ImportReference | null }) {
                   <Badge tone="amber">To be confirmed</Badge>
                 ) : (
                   <span>
-                    {s.trackCode} · {s.trackName}
+                    {[s.trackCode, s.trackName].filter(Boolean).join(' · ')}
                   </span>
                 ),
             },
@@ -539,7 +539,7 @@ function StudentDrawer({ s, onClose }: { s: StudentDetail; onClose: () => void }
       <h4 className="mb6 mt14">Programme</h4>
       <div className="kv-grid">
         {field('Course centre', s.centreName)}
-        {field('Track', s.trackToBeConfirmed ? `To be confirmed (source: ${s.trackSourceValue})` : `${s.trackCode} · ${s.trackName}`)}
+        {field('Track', s.trackToBeConfirmed ? `To be confirmed (source: ${s.trackSourceValue})` : [s.trackCode, s.trackName].filter(Boolean).join(' · '))}
       </div>
       <h4 className="mb6 mt14">Source and evidence</h4>
       <div className="kv-grid">
