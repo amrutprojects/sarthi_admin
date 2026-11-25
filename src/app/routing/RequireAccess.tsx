@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { Navigate } from 'react-router-dom';
 import { useAuth } from '../../modules/auth/auth-context';
 import { useHome } from '../../modules/auth/components/Can';
-import { canOpen } from '../../modules/auth/permissions';
+import { canOpen, isCurriculumMaster } from '../../modules/auth/permissions';
 import { EmptyState, LinkButton } from '../../components/ui';
 
 /*
@@ -14,6 +14,9 @@ export default function RequireAccess({ navKey, children }: { navKey: string; ch
   const home = useHome();
   if (canOpen(permissions, navKey, hiddenMenus, portal)) return <>{children}</>;
   if (navKey === 'dashboard' && home.k !== 'dashboard') return <Navigate to={home.r} replace />;
+  /* Dynamic modules on: an old link to a Course, Module or Track Variant master opens the LMS curriculum instead. */
+  if (isCurriculumMaster(navKey) && canOpen(permissions, 'lms-curriculum', hiddenMenus, portal))
+    return <Navigate to="/lms/curriculum" replace />;
   return (
     <div className="page">
       <EmptyState

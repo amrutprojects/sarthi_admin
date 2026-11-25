@@ -129,7 +129,7 @@ export default function CentreView() {
             </div>
             <div className="card-b">
               {centre.technologies.length ? (
-                /* Same .kv rows as KvList, keyed by track code, ordered T01 to T12. */
+                /* Same .kv rows as KvList, keyed by track code, in track order. */
                 centre.technologies.map((t) => (
                   <div className="kv" key={t.code}>
                     <span>{t.name}</span>

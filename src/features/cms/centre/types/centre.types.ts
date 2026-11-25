@@ -1,13 +1,13 @@
 /* Center Master, as /api/v1/cms/centres returns and accepts it. Not the Training Centre Master. */
 
-/* A technology track (T01 to T12) allocated to a centre. `usable` is false once the track was deactivated after allocation. */
+/* A technology track allocated to a centre. `usable` is false once the track was deactivated after allocation. */
 export interface CentreTechnology {
   code: string;
   name: string;
   usable: boolean;
 }
 
-/* An allocatable technology track (GET /cms/centres/technology-options): every active track, T01 to T12. */
+/* An allocatable technology track (GET /cms/centres/technology-options): every track on offer. */
 export interface TechnologyOption {
   code: string;
   name: string;
@@ -36,7 +36,7 @@ export interface ApiCentre {
   contactPerson: string | null;
   contactNumber: string | null;
   email: string | null;
-  /* Ordered T01 to T12. */
+  /* In track order. */
   technologies: CentreTechnology[];
   isActive: boolean;
   createdAt: string;

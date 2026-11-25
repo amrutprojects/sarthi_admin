@@ -28,6 +28,8 @@ const BUCKETS: { k: StudentBucket; l: string; count: (t: StudentSummary['totals'
 type Filter = { centre: string; track: string; source: string; caste: string; education: string };
 const FILTER_KEYS: (keyof Filter)[] = ['centre', 'track', 'source', 'caste', 'education'];
 const EMPTY: Filter = { centre: '', track: '', source: '', caste: '', education: '' };
+/* A track code as the API accepts it (the LMS's code shape). */
+const TRACK_CODE = /^[A-Z0-9-]{2,20}$/;
 const isUuid = (v: string) => /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v);
 
 function useListParams() {
@@ -39,7 +41,7 @@ function useListParams() {
   const track = raw('track');
   const f: Filter = {
     centre: /^[A-Z0-9]{2,10}$/.test(centre) ? centre : '',
-    track: /^T\d{2}$/.test(track) || track === NO_TRACK ? track : '',
+    track: TRACK_CODE.test(track) || track === NO_TRACK ? track : '',
     source: raw('source') in SOURCES ? raw('source') : '',
     caste: isUuid(raw('caste')) ? raw('caste') : '',
     education: isUuid(raw('education')) ? raw('education') : '',

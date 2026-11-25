@@ -6,6 +6,8 @@ import type {
   LmsAttendance,
   LmsBatch,
   LmsCentre,
+  LmsCourse,
+  LmsCurriculum,
   LmsDistrict,
   LmsLiveSessions,
   LmsSession,
@@ -37,6 +39,9 @@ export const lmsLiveApi = {
   /* Entity-owned tracks and districts (lms-api ERD-1), read through /lms-reads like the centres. */
   tracks: () => live<LmsTrack[]>('/tracks', { page: 1, limit: LIVE_PAGE_SIZE }),
   districts: () => live<LmsDistrict[]>('/districts', { page: 1, limit: LIVE_PAGE_SIZE }),
+  /* Dynamic LMS: the published courses and one course's newest published version, read only. */
+  courses: () => live<LmsCourse[]>('/courses', { page: 1, limit: LIVE_PAGE_SIZE }),
+  curriculum: (courseCode: string) => live<LmsCurriculum>(`/courses/${encodeURIComponent(courseCode)}/curriculum`),
   batches: () => live<LmsBatch[]>('/batches', { page: 1, limit: LIVE_PAGE_SIZE }),
   sessions: () => live<LmsSession[]>('/sessions', { page: 1, limit: LIVE_PAGE_SIZE }),
   trainers: () => live<LmsTrainer[]>('/trainers', { page: 1, limit: LIVE_PAGE_SIZE }),

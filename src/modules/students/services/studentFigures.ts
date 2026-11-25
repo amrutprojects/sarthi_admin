@@ -47,7 +47,7 @@ export function topCentres(s: StudentSummary, n = 8): { metric: 'enrolled' | 'el
   return { metric, items };
 }
 
-/* Applications per track (T01..T12, then "to be confirmed"), tracks with students only. */
+/* Applications per track (in track order, then "to be confirmed"), tracks with students only. */
 export function trackItems(s: StudentSummary, centre?: string): ChartItem[] {
   return s.byTrack
     .filter((t) => t.applications > 0)

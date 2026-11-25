@@ -23,4 +23,6 @@ export interface CurrentUser extends ApiUser {
   hiddenMenus?: string[];
   /* 'website' for a Website Admin (CMS menu only); 'admin' (the default) for the full panel. */
   portal?: 'admin' | 'website';
+  /* Server switches the panel follows; absent on a server without them (= off). */
+  features?: { dynamicModules?: boolean };
 }

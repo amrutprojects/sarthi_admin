@@ -2,6 +2,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useCallback, useEffect, useMemo, type ReactNode } from 'react';
 import { ApiError, onUnauthorized } from '../../services/api-client';
 import { AuthContext, SESSION_QUERY_KEY, type AuthStatus, type AuthValue } from './auth-context';
+import { hiddenMenusOf } from './permissions';
 import { authApi } from './services/authApi';
 
 /*
@@ -74,7 +75,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       user,
       primaryRole: user?.roles[0] ?? null,
       permissions: new Set(user?.permissions ?? []),
-      hiddenMenus: new Set(user?.hiddenMenus ?? []),
+      hiddenMenus: hiddenMenusOf(user),
       portal: user?.portal ?? 'admin',
       login,
       logout,

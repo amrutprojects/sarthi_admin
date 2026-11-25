@@ -36,7 +36,7 @@ const FORM_ID = 'cms-centre-form';
 const SEARCH_FROM = 8;
 
 interface TechnologyChoice {
-  /* Track code (T01 to T12): the value sent in technologyCodes. */
+  /* Track code: the value sent in technologyCodes. */
   code: string;
   name: string;
   inactive: boolean;
@@ -44,7 +44,7 @@ interface TechnologyChoice {
 
 /*
  * The Center create / edit form, on its own page — the College form plus a contact person and the
- * allocated technologies (technology tracks T01 to T12).
+ * allocated technologies (technology tracks).
  *
  * Location is the State -> District -> Taluka cascade (DependentSelect clears a child when its parent
  * changes). Allocated Technologies is a checkbox list of the active technology tracks; on Edit, an

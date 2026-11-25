@@ -127,6 +127,13 @@ export interface RegistrationData {
   barcodes?: Record<string, string>;
 }
 
+/* A track a registration may choose (GET /student-registrations/tracks): the LMS's list, or the server's built-in one. */
+export interface RegistrationTrack {
+  code: string;
+  name: string;
+  nameMr: string | null;
+}
+
 /* Student Registration endpoints (backend /api/v1/student-registrations). */
 export const registrationApi = {
   async list(params: RegistrationListParams, signal?: AbortSignal): Promise<{ items: Registration[]; meta: PageMeta }> {
@@ -136,6 +143,10 @@ export const registrationApi = {
 
   async get(id: string): Promise<RegistrationDetail> {
     return (await request<RegistrationDetail>(`/student-registrations/${id}`)).data;
+  },
+
+  async tracks(): Promise<RegistrationTrack[]> {
+    return (await request<{ source: 'fixed' | 'lms'; tracks: RegistrationTrack[] }>('/student-registrations/tracks')).data.tracks;
   },
 
   /* One uploaded file as a Blob (sent with the session cookie), for in-page preview. */

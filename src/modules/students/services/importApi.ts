@@ -252,7 +252,7 @@ export interface StudentSummary {
   bySource: { source: StudentSource; count: number }[];
   /* Every active district of the regions master, zeros included, ordered by name. */
   byCentre: (BucketCounts & { code: string; name: string })[];
-  /* T01..T12, then code null = track to be confirmed. */
+  /* The tracks on offer, then code null = track to be confirmed. */
   byTrack: (BucketCounts & { code: string | null; name: string })[];
   /* Applications per master value, highest first (id null = not recorded). */
   byCaste: { id: string | null; name: string; count: number }[];
@@ -266,7 +266,7 @@ export interface StudentListQuery {
   search?: string;
   /* District (region) code, e.g. PUN. */
   centre?: string;
-  /* T01..T12, or NO_TRACK. */
+  /* A track code, or NO_TRACK. */
   track?: string;
   /* Import batch id. */
   batch?: string;

@@ -27,6 +27,8 @@ export type RouteName =
   | 'centres'
   | 'lmsLiveTracks'
   | 'lmsLiveDistricts'
+  | 'lmsCurriculumList'
+  | 'lmsCurriculumView'
   | 'centreDetail'
   | 'centreOnboarding'
   | 'batches'
@@ -400,6 +402,11 @@ export const NAV: NavEntry[] = [
   { k: 'lms-learning-config', l: 'Learning Configuration', i: 'clock', r: '/lms/learning-config' },
   { k: 'lms-form-fields', l: 'Form Field Configuration', i: 'clipboard', r: '/lms/form-fields' },
   { k: 'lms-reference', l: 'Reference Data', i: 'layers', r: '/lms/reference-data' },
+  /*
+   * The curriculum as the LMS publishes it (read only). Shown only while the server's DYNAMIC_MODULES_ENABLED is on; the
+   * three masters below, a copy the LMS never reads, are then hidden (modules/auth/permissions.ts: featureHiddenMenus).
+   */
+  { k: 'lms-curriculum', l: 'LMS Curriculum', i: 'award', r: '/lms/curriculum' },
   { k: 'lms-courses', l: 'Course Master', i: 'award', r: '/lms/courses' },
   { k: 'lms-course-modules', l: 'Module Master', i: 'doc', r: '/lms/modules' },
   { k: 'lms-track-variants', l: 'Track Variant Master', i: 'chart', r: '/lms/track-variants' },
@@ -656,6 +663,8 @@ export const ADMIN_ROUTES: AdminRoute[] = [
   ['/lms/form-fields/:id/edit', 'lmsFormFieldEdit', 'lms-form-fields'],
   ['/lms/form-fields/:id', 'lmsFormFieldView', 'lms-form-fields'],
   ['/lms/reference-data', 'lmsReferenceData', 'lms-reference'],
+  ['/lms/curriculum', 'lmsCurriculumList', 'lms-curriculum'],
+  ['/lms/curriculum/:courseCode', 'lmsCurriculumView', 'lms-curriculum'],
   ['/lms/courses', 'lmsCourseList', 'lms-courses'],
   ['/lms/courses/create', 'lmsCourseCreate', 'lms-courses'],
   ['/lms/courses/:id/edit', 'lmsCourseEdit', 'lms-courses'],

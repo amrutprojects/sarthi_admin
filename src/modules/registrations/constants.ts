@@ -1,7 +1,7 @@
 /* Form option lists that the backend keeps as constants (students/student.constants.ts), not as masters. */
 export const RELIGIONS = ['हिंदू'];
 
-/* The 12 approved Module 3 tracks; the backend accepts the code. */
+/* The built-in tracks: shown only when the API's list (GET /student-registrations/tracks) cannot be read. */
 export const TRACKS: { code: string; name: string }[] = [
   { code: 'T01', name: 'Data Analytics & Business Intelligence' },
   { code: 'T02', name: 'Graphic Design & Digital Branding' },

@@ -12,3 +12,12 @@ Full note (setting, master switch, API, tests, what stays for later): amrut-kala
 - Not yet: Dashboard / Executive / Today, ToT, detail pages, Progress and later screens.
 - Kept permanently (user rule, 21 Nov 2026): Amrut's `lms_*` tables and the local data the off path shows; the setting
   only chooses the source, nothing is removed.
+
+## LMS curriculum (dynamic LMS, 25 Nov 2026)
+
+- While the API says `features.dynamicModules` (`GET /auth/me`; `DYNAMIC_MODULES_ENABLED` of amrut-kalash-api, off by default), the
+  Course, Module and Track Variant masters are hidden and old links to them open "LMS Curriculum" (`/lms/curriculum`,
+  `/lms/curriculum/:courseCode`): the LMS's published courses, live and read only. Off, or on an older API: the other way
+  round (`modules/auth/permissions.ts`, `hiddenMenusOf`).
+- A 404 of the LMS is an empty state; any other failure is shown as an error, as on every live screen.
+- The registration form's tracks come from `GET /student-registrations/tracks`; the built-in list is only the fallback.

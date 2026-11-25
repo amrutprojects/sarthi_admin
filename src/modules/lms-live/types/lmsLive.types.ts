@@ -77,6 +77,46 @@ export interface LmsDistrict {
   updatedAt: Ts;
 }
 
+/* A course the LMS offers (its catalogue). */
+export interface LmsCourse {
+  code: string;
+  entityCode: string | null;
+  status: string;
+}
+
+/* A text of the LMS in the languages it has: `text` is the English one, else the first. */
+export interface LmsText {
+  text: string;
+  languages: Record<string, string>;
+}
+
+/* The newest published version of a course (GET /lms-reads/courses/:courseCode/curriculum). */
+export interface LmsCurriculum {
+  courseCode: string;
+  entityCode: string | null;
+  title: LmsText | null;
+  languages: string[];
+  versionNo: number | null;
+  publishedAt: Ts;
+  modules: LmsCurriculumModule[];
+}
+
+export interface LmsCurriculumModule {
+  moduleNo: number | null;
+  trackCode: string | null;
+  title: LmsText | null;
+  mandatory: boolean | null;
+  hours: { core: number | null; trainingMin: number | null; trainingMax: number | null };
+  units: {
+    code: string | null;
+    title: LmsText | null;
+    lessons: { title: LmsText | null; type: string | null; required: boolean | null }[];
+  }[];
+  training: { code: string | null; title: LmsText | null; kind: string | null; hoursMin: number | null; hoursMax: number | null }[];
+  assessments: { title: LmsText | null; type: string | null }[];
+  gates: { no: number | null; title: LmsText | null }[];
+}
+
 export interface LmsBatch {
   id: string;
   code: string;

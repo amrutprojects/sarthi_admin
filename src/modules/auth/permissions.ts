@@ -139,7 +139,22 @@ export const SCREEN_ACCESS: Record<string, string[]> = {
   /* Entity-owned LMS tracks and districts (amrut-kalash-api LMS_READ_PERMISSIONS tracks / districts): as Training Centres. */
   'lms-live-tracks': ['centres.view', 'lms.view'],
   'lms-live-districts': ['centres.view', 'lms.view'],
+  /* The LMS curriculum (amrut-kalash-api LMS_READ_PERMISSIONS curriculum): as the Course, Module and Track Variant masters. */
+  'lms-curriculum': ['lms-courses.view', 'lms-course-modules.view', 'lms-track-variants.view', 'lms.view'],
 };
+
+/*
+ * Menus the server's switches hide for everyone, on top of Menu Visibility. Dynamic modules on (GET /auth/me
+ * features.dynamicModules): the curriculum is changed only in the LMS, so the Course, Module and Track Variant masters
+ * are hidden and the read-only LMS curriculum is shown. Off, or a server without the switch: the other way round.
+ */
+const CURRICULUM_MASTERS = ['lms-courses', 'lms-course-modules', 'lms-track-variants'];
+export const isCurriculumMaster = (navKey: string): boolean => CURRICULUM_MASTERS.includes(navKey);
+export const featureHiddenMenus = (dynamicModules: boolean): string[] => (dynamicModules ? CURRICULUM_MASTERS : ['lms-curriculum']);
+
+/* Every menu hidden for the signed-in user: by Menu Visibility, and by the server's switches. */
+export const hiddenMenusOf = (user: { hiddenMenus?: string[]; features?: { dynamicModules?: boolean } } | null): Set<string> =>
+  new Set([...(user?.hiddenMenus ?? []), ...featureHiddenMenus(user?.features?.dynamicModules === true)]);
 
 /* Named actions → the action is available if the user holds ANY of these codes. */
 export const ACTION_ACCESS = {

@@ -3,6 +3,7 @@ import { Navigate, useLocation, useNavigate } from 'react-router-dom';
 import AS from '../../../legacy';
 import { useAuth } from '../auth-context';
 import { canOpenPath, homePath } from '../home';
+import { hiddenMenusOf } from '../permissions';
 import { ApiError } from '../../../services/api-client';
 import { publicUrl } from '../../../utils/publicSite';
 
@@ -57,7 +58,7 @@ export default function LoginPage() {
       const me = await login(email.trim(), password);
       U.toast('Signed in as ' + me.name, 'ok');
       /* Back to the page that asked for the sign-in when this account may open it, else the account's start screen. */
-      const access = { permissions: new Set(me.permissions), hiddenMenus: new Set(me.hiddenMenus ?? []), portal: me.portal };
+      const access = { permissions: new Set(me.permissions), hiddenMenus: hiddenMenusOf(me), portal: me.portal };
       navigate(from && canOpenPath(from, access) ? from : homePath(access), { replace: true });
     } catch (err) {
       if (err instanceof ApiError && err.status === 401) setError(T('ईमेल किंवा पासवर्ड चुकीचा आहे.', 'Invalid email or password.'));

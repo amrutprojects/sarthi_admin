@@ -10,7 +10,8 @@ import { Modal } from '../../../components/ui/Overlay';
 import SearchableSelect, { type SelectOption } from '../../../components/ui/SearchableSelect';
 import { ApiError, needsNewIdempotencyKey, newIdempotencyKey } from '../../../services/api-client';
 import { MASTERS, useMasterOptions, type MasterKey } from '../../masters';
-import { BARCODES, DECLARATION, RELIGIONS, TEMPLATES, TRACKS } from '../constants';
+import { BARCODES, DECLARATION, RELIGIONS, TEMPLATES } from '../constants';
+import { useTracks } from '../hooks/useTracks';
 import {
   acceptFor,
   editFormSchema,
@@ -144,6 +145,7 @@ export default function RegistrationFormPage() {
   const castes = useMasterOptions(master('caste'));
   const educations = useMasterOptions(master('education'));
   const docTypes = useMasterOptions(master('documentType'));
+  const tracks = useTracks(existing.data);
   useEffect(() => {
     document.title = 'Registration form — AMRUT × SUMAGO Admin';
   }, []);
@@ -490,7 +492,7 @@ export default function RegistrationFormPage() {
                     'technology',
                     'rf-track',
                     'Technology / 3rd module selection',
-                    TRACKS.map((t) => ({ value: t.code, label: t.name })),
+                    tracks.map((t) => ({ value: t.code, label: t.name })),
                   )}
                 </Field>
                 <Field id="rf-edu" title="Education Qualification" error={err('education_id')}>
@@ -756,7 +758,7 @@ export default function RegistrationFormPage() {
               ['Religion', getValues('religion')],
               ['Caste', name(castes.data, getValues('caste_id'))],
               ['Course district', name(regions.data, getValues('region_id'))],
-              ['Technology', TRACKS.find((t) => t.code === getValues('technology'))?.name ?? '—'],
+              ['Technology', tracks.find((t) => t.code === getValues('technology'))?.name ?? '—'],
               ['Education', name(educations.data, getValues('education_id'))],
               [
                 `Documents (${Object.keys(files).length})`,

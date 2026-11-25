@@ -17,6 +17,7 @@ const ERROR_TEXT: Record<string, string> = {
   LMS_NOT_CONFIGURED: 'The LMS link is not configured on the server.',
   LMS_NOT_FOUND: 'The LMS does not offer this data yet.',
   LMS_LIVE_DATA_OFF: 'Live LMS data has just been switched off. Reload the page.',
+  DYNAMIC_MODULES_DISABLED: 'The LMS curriculum is switched off on the server. Reload the page.',
   LMS_READS_DISABLED: 'Live LMS reads are switched off on the server. Reload the page.',
 };
 
