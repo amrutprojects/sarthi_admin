@@ -3,16 +3,20 @@ import userEvent from '@testing-library/user-event';
 import type { ComponentType, ReactNode } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { renderWithProviders } from './test-utils';
-import AS from '../src/legacy';
 import { ApiError } from '../src/services/api-client';
 import BatchesPage from '../src/modules/delivery/pages/BatchesPage';
 import TrainersPage from '../src/modules/delivery/pages/TrainersPage';
 import CentresPage from '../src/modules/network/pages/CentresPage';
+import LmsDistrictsPage from '../src/modules/lms-live/pages/LmsDistrictsPage';
+import LmsTracksPage from '../src/modules/lms-live/pages/LmsTracksPage';
 import AttendancePage from '../src/modules/training/pages/AttendancePage';
 import LivePage from '../src/modules/training/pages/LivePage';
 import OfflinePage from '../src/modules/training/pages/OfflinePage';
 import OnlinePage from '../src/modules/training/pages/OnlinePage';
 import { LiveDataSettingCard, lmsLiveApi, type LiveDataState, type LiveResult } from '../src/modules/lms-live';
+
+/* Id pattern of the retired sample batches (e.g. AMRUT-PUN-C01-B001): none may appear. */
+const SAMPLE_BATCH_ID = /AMRUT-[A-Z]{3}-Cd{2}-Bd{3}/;
 
 /*
  * G-2 "Show live LMS data" on the Panel screens. Off (default, or any error of the state call): each screen renders its
@@ -97,6 +101,49 @@ function fakeLiveReads() {
           status: 'ACTIVE',
           isActive: true,
           sourceUpdatedAt: null,
+          entityCode: 'SBX-08',
+          taluka: 'Nagpur Urban',
+          readinessStatus: 'READY',
+          maxSeating: 30,
+          computerSystems: 15,
+          tracksOffered: ['T07'],
+          divisionCode: 'NGP',
+          divisionName: 'Synthetic Division',
+        },
+      ],
+      1,
+    ),
+  );
+  vi.spyOn(lmsLiveApi, 'tracks').mockResolvedValue(
+    live(
+      [
+        {
+          entityCode: 'SBX-08',
+          code: 'LMS-T07',
+          name: 'Synthetic Track',
+          nameMr: null,
+          sortOrder: 7,
+          status: 'ACTIVE',
+          isActive: true,
+          updatedAt: null,
+        },
+      ],
+      1,
+    ),
+  );
+  vi.spyOn(lmsLiveApi, 'districts').mockResolvedValue(
+    live(
+      [
+        {
+          entityCode: 'SBX-08',
+          code: 'LMS-D-NAG',
+          nameEn: 'Synthetic District',
+          nameMr: null,
+          divisionCode: 'NGP',
+          divisionName: 'Synthetic Division',
+          status: 'ACTIVE',
+          isActive: true,
+          updatedAt: null,
         },
       ],
       1,
@@ -167,12 +214,14 @@ function fakeLiveReads() {
     }),
   );
 }
-const READS = ['batches', 'centres', 'trainers', 'sessions', 'liveSessions', 'attendance'] as const;
+const READS = ['batches', 'centres', 'tracks', 'districts', 'trainers', 'sessions', 'liveSessions', 'attendance'] as const;
 
 /* Every G-2 screen: the local page's own title, the live view's distinctive row. */
 const SCREENS: [name: string, Page: ComponentType, liveText: string][] = [
   ['Batches', BatchesPage, 'LMS-B-0001'],
   ['Training centres', CentresPage, 'Synthetic LMS Centre'],
+  ['LMS tracks', LmsTracksPage, 'Synthetic Track'],
+  ['LMS districts', LmsDistrictsPage, 'Synthetic District'],
   ['Trainers', TrainersPage, 'LMS-TR-1'],
   ['Live training monitor', LivePage, 'LMS-LIVE-1'],
   ['Offline training', OfflinePage, 'LMS-OFF-1'],
@@ -200,11 +249,12 @@ describe('off (default): every screen keeps its local data', () => {
     for (const r of READS) expect(lmsLiveApi[r]).not.toHaveBeenCalled();
   });
 
-  it('Batches off renders the same local rows as before (mock batch ids)', async () => {
+  it('Batches off shows no sample rows, only "turn on live LMS data" (no invented figures)', async () => {
     vi.spyOn(lmsLiveApi, 'state').mockResolvedValue(state());
     renderWithProviders(<BatchesPage />);
     await badge();
-    expect(screen.getAllByText(AS.db.batches[0].id).length).toBeGreaterThan(0);
+    expect(screen.getByText(/Turn on “Show live LMS data” in System Settings/)).toBeInTheDocument();
+    expect(screen.queryByText(SAMPLE_BATCH_ID)).not.toBeInTheDocument();
   });
 
   it('a server without G-2 (404) or a refused state call keeps the local screen', async () => {
@@ -212,6 +262,13 @@ describe('off (default): every screen keeps its local data', () => {
     renderWithProviders(<BatchesPage />);
     expect(await badge()).toHaveTextContent('Local data');
     expect(lmsLiveApi.batches).not.toHaveBeenCalled();
+  });
+
+  it('LMS tracks and districts have no local data: they say live data is off', async () => {
+    vi.spyOn(lmsLiveApi, 'state').mockResolvedValue(state());
+    renderWithProviders(<LmsTracksPage />);
+    expect(await screen.findByText('Live LMS data is switched off')).toBeInTheDocument();
+    expect(lmsLiveApi.tracks).not.toHaveBeenCalled();
   });
 
   it('the setting on but the master switch off is still local', async () => {
@@ -232,11 +289,30 @@ describe('on: live from the LMS', () => {
     expect(screen.queryByText('Local data')).not.toBeInTheDocument();
   });
 
+  it('Training centres: the owning entity and the division of each centre', async () => {
+    vi.spyOn(lmsLiveApi, 'state').mockResolvedValue(ON);
+    renderWithProviders(<CentresPage />);
+    const row = (await screen.findByText('Synthetic LMS Centre')).closest('tr');
+    expect(row).not.toBeNull();
+    expect(screen.getByRole('columnheader', { name: /Entity/ })).toBeInTheDocument();
+    expect(screen.getByRole('columnheader', { name: /Division/ })).toBeInTheDocument();
+    expect(row).toHaveTextContent('SBX-08');
+    expect(row).toHaveTextContent('Synthetic Division');
+  });
+
+  it('LMS districts: the division of each district', async () => {
+    vi.spyOn(lmsLiveApi, 'state').mockResolvedValue(ON);
+    renderWithProviders(<LmsDistrictsPage />);
+    const row = (await screen.findByText('Synthetic District')).closest('tr');
+    expect(row).toHaveTextContent('Synthetic Division');
+    expect(row).toHaveTextContent('SBX-08');
+  });
+
   it('Batches: no mock row, and says when the LMS has more records than one page', async () => {
     vi.spyOn(lmsLiveApi, 'state').mockResolvedValue(ON);
     renderWithProviders(<BatchesPage />);
     await screen.findByText('LMS-B-0001');
-    expect(screen.queryByText(AS.db.batches[0].id)).not.toBeInTheDocument();
+    expect(screen.queryByText(SAMPLE_BATCH_ID)).not.toBeInTheDocument();
     expect(screen.getByText('Showing the first 1 of 250 records from the LMS.')).toBeInTheDocument();
   });
 
@@ -258,7 +334,7 @@ describe('on: live from the LMS', () => {
     expect(alert).toHaveTextContent('The LMS is temporarily unavailable.');
     expect(alert).toHaveTextContent('LMS_UNAVAILABLE');
     expect(alert).toHaveTextContent('rq-9');
-    expect(screen.queryByText(AS.db.batches[0].id)).not.toBeInTheDocument();
+    expect(screen.queryByText(SAMPLE_BATCH_ID)).not.toBeInTheDocument();
     expect(screen.queryByText('Local data')).not.toBeInTheDocument();
     await userEvent.click(within(alert).getByRole('button', { name: 'Retry' }));
     expect(await screen.findByText('LMS-B-0001')).toBeInTheDocument();
