@@ -1,5 +1,5 @@
-/* The four reference-data masters (backend src/modules/masters/master.definitions.ts). */
-export type MasterKey = 'region' | 'caste' | 'documentType' | 'education';
+/* The reference-data masters (backend src/modules/masters/master.definitions.ts). */
+export type MasterKey = 'region' | 'caste' | 'documentType' | 'education' | 'bloodGroup';
 
 export interface MasterConfig {
   key: MasterKey;
@@ -41,6 +41,16 @@ export const MASTERS: MasterConfig[] = [
     hasMandatory: true,
   },
   { key: 'education', path: 'education', label: 'Education', plural: 'Education', permission: 'education', codeMax: 20, nameMax: 150 },
+  /* Drives the EDP application form's Blood Group dropdown (GET /edp/options): A+, O-, … */
+  {
+    key: 'bloodGroup',
+    path: 'blood-groups',
+    label: 'Blood group',
+    plural: 'Blood groups',
+    permission: 'blood-groups',
+    codeMax: 20,
+    nameMax: 50,
+  },
 ];
 
 export type MasterAction = 'view' | 'create' | 'update' | 'status' | 'delete';

@@ -128,12 +128,13 @@ export const SCREEN_ACCESS: Record<string, string[]> = {
   ...Object.fromEntries(MENU_KEYS.map((k) => [k, [`${k}.view`]])),
   ...Object.fromEntries(Object.entries(MENU_GROUPS).map(([k, menus]) => [k, menus.map((m) => `${m}.view`)])),
   users: ['users.view', 'roles.view', 'permissions.view'],
-  /* Reference-data masters (Region, Caste, Document type, Education): opens with any one view code. */
-  masters: ['regions.view', 'castes.view', 'document-types.view', 'education.view'],
+  /* Reference-data masters (Region, Caste, Document type, Education, Blood group): opens with any one view code. */
+  masters: ['regions.view', 'castes.view', 'document-types.view', 'education.view', 'blood-groups.view'],
   regions: ['regions.view'],
   castes: ['castes.view'],
   'document-types': ['document-types.view'],
   education: ['education.view'],
+  'blood-groups': ['blood-groups.view'],
   /* M3 Attendance reports (amrut-kalash-api ATTENDANCE_REPORT_PERMISSIONS): Attendance, Reports & MIS or LMS Integration. */
   'attendance-reports': ['attendance.view', 'reports.view', 'lms.view'],
 };
