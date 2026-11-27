@@ -395,6 +395,7 @@ export const NAV: NavEntry[] = [
   { k: 'castes', l: 'Castes', i: 'users', r: '/masters/castes' },
   { k: 'document-types', l: 'Document Types', i: 'doc', r: '/masters/document-types' },
   { k: 'education', l: 'Education', i: 'award', r: '/masters/education' },
+  { k: 'blood-groups', l: 'Blood Groups', i: 'users', r: '/masters/blood-groups' },
   { g: 'LMS Admin' },
   { k: 'lms-entities', l: 'Entity Master', i: 'building', r: '/lms/entities' },
   { k: 'lms-branding', l: 'Branding & Settings', i: 'settings', r: '/lms/branding' },
@@ -688,6 +689,7 @@ export const ADMIN_ROUTES: AdminRoute[] = [
   ['/masters/castes', 'masterList', 'castes'],
   ['/masters/document-types', 'masterList', 'document-types'],
   ['/masters/education', 'masterList', 'education'],
+  ['/masters/blood-groups', 'masterList', 'blood-groups'],
   ['/audit', 'audit', 'audit'],
   ['/settings', 'settings', 'settings'],
 ];
