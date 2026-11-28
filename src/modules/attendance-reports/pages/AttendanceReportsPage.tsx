@@ -3,6 +3,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { Badge, Callout, Card, EmptyState, Kpi, LinkButton, PageHead, fmt } from '../../../components/ui';
 import usePersistentState from '../../../hooks/usePersistentState';
 import { ApiError } from '../../../services/api-client';
+import { userMessage } from '../../../services/error-messages';
 import { useCan, useCanOpen } from '../../auth';
 import { LABELS, placeName, type Lang } from '../labels';
 import {
@@ -150,9 +151,7 @@ export default function AttendanceReportsPage() {
             </LinkButton>
           ) : null}
           {err instanceof ApiError && unavailable !== 'off' && unavailable !== 'serverOff' && unavailable !== 'notConfigured' ? (
-            <p className="muted mono">
-              {t.errorCode}: {err.code}
-            </p>
+            <p className="muted">{userMessage(err.message, err.code, err.status)}</p>
           ) : null}
           {unavailable === 'down' || unavailable === 'error' ? (
             <button type="button" className="btn" onClick={() => void (status.isError ? status.refetch() : report.refetch())}>

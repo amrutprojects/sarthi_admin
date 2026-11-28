@@ -38,14 +38,14 @@ export const moduleTitleRule = z
     z
       .string()
       .refine((v) => [...v].length >= 3, MODULE_TITLE)
-      .refine((v) => [...v].length <= 160, 'Must be at most 160 characters')
+      .refine((v) => [...v].length <= 160, 'The module title must be at most 160 characters. Shorten it.')
       .refine((v) => !opensMarkup(v) && !/\p{Cc}/u.test(v), 'Enter the title as plain text.'),
   );
 
 /* F-LMS-07-06: ≤ 3,000 characters, the rich-text allow-list. Blank → null. */
 export const descriptionRule = z.preprocess(
   blankToNull,
-  z.string().trim().max(3000, 'Shorten the text.').refine(isAllowedRichText, RICH_TEXT_REFUSED).nullable().optional(),
+  z.string().trim().max(3000, 'The description must be at most 3000 characters. Shorten it.').refine(isAllowedRichText, RICH_TEXT_REFUSED).nullable().optional(),
 );
 
 /* Hours: decimal > 0 with at most 2 decimals (numeric(6,2)); 9999.99 is the column's bound. Blank → null. */
@@ -55,28 +55,28 @@ const hoursRule = (message: string) =>
     z
       .number({ invalid_type_error: message })
       .positive(message)
-      .max(9999.99, 'Must be at most 9999.99')
-      .refine((v) => Math.abs(v * 100 - Math.round(v * 100)) < 1e-6, 'Use at most 2 decimals')
+      .max(9999.99, 'Enter at most 9999.99 hours.')
+      .refine((v) => Math.abs(v * 100 - Math.round(v * 100)) < 1e-6, 'Use at most 2 decimal places, for example 12.5.')
       .nullable()
       .optional(),
   );
 
 /* F-LMS-07-07: sessions and session hours are integers > 0. */
 const countRule = (message: string) =>
-  z.preprocess(blankToNull, z.number({ invalid_type_error: message }).int(message).positive(message).max(9999, 'Must be at most 9999').nullable().optional());
+  z.preprocess(blankToNull, z.number({ invalid_type_error: message }).int(message).positive(message).max(9999, 'Enter at most 9999.').nullable().optional());
 
 /* F-LMS-07-05: ≤ 120 characters (optionalText(120)). */
-export const syllabusRefRule = z.preprocess(blankToNull, z.string().trim().max(120, 'Must be at most 120 characters').nullable().optional());
+export const syllabusRefRule = z.preprocess(blankToNull, z.string().trim().max(120, 'The syllabus reference must be at most 120 characters. Shorten it.').nullable().optional());
 
 /* F-LMS-07-04: "a change needs the syllabus reference and a reason". */
-export const reasonRule = z.string().trim().min(1, 'Enter a reason.').max(500, 'Must be at most 500 characters');
+export const reasonRule = z.string().trim().min(1, 'Enter a reason.').max(500, 'The reason must be at most 500 characters. Shorten it.');
 
 /* POST /prescribed: the syllabus reference stored on every module created (required with core hours). */
 export const prescribedSyllabusRefRule = z
   .string({ required_error: 'Enter the syllabus reference.', invalid_type_error: 'Enter the syllabus reference.' })
   .trim()
   .min(1, 'Enter the syllabus reference.')
-  .max(120, 'Must be at most 120 characters');
+  .max(120, 'The syllabus reference must be at most 120 characters. Shorten it.');
 
 export const HOURS_MESSAGES = {
   coreHours: 'Enter the core hours of the module.',

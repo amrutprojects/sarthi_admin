@@ -42,11 +42,11 @@ describe('form field validation (mirrors form-field.validator.ts / form-field.ru
       ),
     ).toEqual({
       fieldCode: 'Use 2–60 lower-case letters, digits and underscores, starting with a letter.',
-      label: 'Must be at most 80 characters',
-      helpText: 'Must be at most 200 characters',
-      'translations.mr.label': 'Must be at most 80 characters',
+      label: 'The label must be at most 80 characters. Shorten it.',
+      helpText: 'The help text must be at most 200 characters. Shorten it.',
+      'translations.mr.label': 'The translated label must be at most 80 characters. Shorten it.',
       sectionCode: 'Use 1–40 capital letters, digits and underscores, starting with a letter.',
-      sortOrder: 'Must be at most 100000',
+      sortOrder: 'Enter a whole number from 0 to 100000 for the display order.',
     });
     expect(errorsOf(base({ fieldCode: '', label: '   ', sectionCode: '' }))).toMatchObject({
       fieldCode: 'Enter a field key.',
@@ -64,14 +64,14 @@ describe('form field validation (mirrors form-field.validator.ts / form-field.ru
   it('checks the rules of the data type only', () => {
     const rules = { ...base().rules, minLength: '5', maxLength: '0', pattern: '[', min: 'abc' };
     expect(errorsOf(base({ rules }))).toEqual({
-      'rules.maxLength': 'Must be at least 1',
+      'rules.maxLength': 'Enter a whole number from 1 to 10000.',
       'rules.pattern': 'Enter a valid regular expression',
     });
     expect(errorsOf(base({ dataType: 'NUMBER', rules: { ...base().rules, min: '10', max: '-2.5' } }))).toEqual({ 'rules.min': 'Must not be greater than the maximum value' });
     expect(errorsOf(base({ dataType: 'DATE', rules: { ...base().rules, minDate: '2026-02-30' } }))).toEqual({ 'rules.minDate': 'Enter a valid date' });
     expect(errorsOf(base({ dataType: 'LONG_TEXT', rules: { ...base().rules, minLength: '1.5', maxLength: '10001' } }))).toEqual({
       'rules.minLength': 'Enter a whole number',
-      'rules.maxLength': 'Must be at most 10000',
+      'rules.maxLength': 'Enter a whole number from 1 to 10000.',
     });
   });
 

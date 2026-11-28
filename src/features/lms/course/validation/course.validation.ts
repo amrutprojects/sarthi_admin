@@ -138,8 +138,8 @@ export const codeLockReason = (status: CourseStatus): string =>
 export function courseCodeError(raw: string): string | undefined {
   const code = normalizeCode(raw);
   if (!code) return 'Enter a course code.';
-  if (code.length < COURSE_CODE_MIN) return `Must be at least ${COURSE_CODE_MIN} characters`;
-  if (code.length > COURSE_CODE_MAX) return `Must be at most ${COURSE_CODE_MAX} characters`;
+  if (code.length < COURSE_CODE_MIN) return `The course code must be at least ${COURSE_CODE_MIN} characters.`;
+  if (code.length > COURSE_CODE_MAX) return `The course code must be at most ${COURSE_CODE_MAX} characters.`;
   return /^[A-Z0-9-]+$/.test(code) ? undefined : 'Use capital letters, digits and hyphens.';
 }
 
@@ -148,8 +148,8 @@ const TITLE_RE = /^[\p{L}\p{M}\d][\p{L}\p{M}\d .,'’()/&-]*$/u;
 export function courseTitleError(raw: string): string | undefined {
   const title = normalizeName(raw);
   if (!title) return 'Enter a course title.';
-  if (title.length < COURSE_TITLE_MIN) return `Must be at least ${COURSE_TITLE_MIN} characters`;
-  if (title.length > COURSE_TITLE_MAX) return `Must be at most ${COURSE_TITLE_MAX} characters`;
+  if (title.length < COURSE_TITLE_MIN) return `The course title must be at least ${COURSE_TITLE_MIN} characters.`;
+  if (title.length > COURSE_TITLE_MAX) return `The course title must be at most ${COURSE_TITLE_MAX} characters. Shorten it.`;
   return TITLE_RE.test(title) ? undefined : 'Use letters, digits, spaces and . , ( ) - / & only';
 }
 

@@ -258,7 +258,7 @@ export default function CourseModuleList() {
       {courses.error ? (
         <div className="callout c-warn mb14" role="status">
           <div>
-            The course list could not be loaded ({courses.error.message}).{' '}
+            The course list could not be loaded. {courses.error.message}{' '}
             <button type="button" className="btn xs" onClick={() => void courses.reload()}>Retry</button>
           </div>
         </div>

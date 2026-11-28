@@ -68,7 +68,7 @@ export default function ItemFormModal({ config, onSave, onClose }: ItemFormModal
         if (names.has(name)) setError(name, { type: 'server', message: d.message });
         else rest.push(d.message);
       }
-      setRefused({ message: err.status === 403 ? `Not permitted: ${err.message}` : err.message, details: rest });
+      setRefused({ message: err.message, details: rest });
     } finally {
       setBusy(false);
     }

@@ -111,7 +111,7 @@ describe('Form field form (Add custom field)', () => {
     expect(await screen.findByText('Use 2–60 lower-case letters, digits and underscores, starting with a letter.')).toBeInTheDocument();
     await userEvent.type(screen.getByLabelText('Order'), '-1');
     fireEvent.blur(screen.getByLabelText('Order'));
-    expect(await screen.findByText('Must be at least 0')).toBeInTheDocument();
+    expect(await screen.findByText('Enter a whole number from 0 to 100000 for the display order.')).toBeInTheDocument();
 
     /* A hidden field cannot be compulsory. */
     await userEvent.click(screen.getByRole('checkbox', { name: /^Compulsory/ }));
@@ -171,7 +171,7 @@ describe('Form field form (Add custom field)', () => {
     await userEvent.type(screen.getByLabelText('Maximum selections'), '5');
     await save();
     expect(await screen.findByText('Each option can be listed only once.')).toBeInTheDocument();
-    expect(screen.getByText('Must be at most the number of options (2)')).toBeInTheDocument();
+    expect(screen.getByText('This cannot be more than the number of options (2). Lower it or add options.')).toBeInTheDocument();
     expect(screen.getByLabelText('Option 2')).toHaveAttribute('aria-invalid', 'true');
     expect(formFieldService.create).not.toHaveBeenCalled();
   });

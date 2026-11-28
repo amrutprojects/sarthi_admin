@@ -15,8 +15,7 @@ import {
   type IssuedApiKey,
 } from '../types/lmsSync.types';
 
-const errText = (e: unknown) =>
-  e instanceof ApiError ? (e.status === 403 ? 'Not permitted: ' : '') + e.fullMessage : 'Something went wrong';
+const errText = (e: unknown) => (e instanceof ApiError ? e.fullMessage : 'Something went wrong. Try again.');
 /* Overlap in minutes, as the API takes it. */
 export const overlapLabel = (m: number) =>
   m === 0 ? 'None: the old key stops now' : m < 1440 ? `${m / 60} hour${m === 60 ? '' : 's'}` : `${m / 1440} day${m === 1440 ? '' : 's'}`;

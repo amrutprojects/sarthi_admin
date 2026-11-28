@@ -3,9 +3,10 @@ import { Callout, Card, KvList, Timeline, type TimelineItem } from '../../../com
 import { toastError, toastOk } from '../../../components/feedback/apiFeedback';
 import Icon from '../../../components/ui/Icon';
 import { ApiError } from '../../../services/api-client';
+import { fieldName, messageForCode } from '../../../services/error-messages';
 import { fmtDate } from '../../students';
 import { useLmsSyncDetail, useLmsSyncFeature, useSyncActions } from '../hooks/useLmsSync';
-import { SYNC_ERROR_LABEL, type LmsSyncDetail } from '../types/lmsSync.types';
+import { syncErrorLabel, type LmsSyncDetail } from '../types/lmsSync.types';
 import { SyncFlagBadge } from './SyncFlagBadge';
 
 const dash = (v: string | null | undefined) => (v ? v : '—');
@@ -22,7 +23,7 @@ function history(d: LmsSyncDetail): TimelineItem[] {
     ['Synced', d.lastSyncedAt, 'done'],
   ];
   const items: TimelineItem[] = steps.filter(([, at]) => at).map(([title, at, state]) => ({ title, sub: fmtDate(at), state }));
-  if (d.syncStatus === 'FAILED') items.push({ title: 'Failed', sub: dash(d.lastErrorCode), state: 'fail' });
+  if (d.syncStatus === 'FAILED') items.push({ title: 'Failed', sub: d.lastErrorCode ? syncErrorLabel(d.lastErrorCode) : '—', state: 'fail' });
   if (d.nextAttemptAt) items.push({ title: 'Next attempt', sub: fmtDate(d.nextAttemptAt), state: '' });
   return items;
 }
@@ -161,14 +162,11 @@ function SyncDetailBody({ d }: { d: LmsSyncDetail }) {
       {d.lastErrorCode ? (
         <div className="mt14">
           <Callout tone="err" title="Last error: ">
-            <span className="mono">{d.lastErrorCode}</span>
-            {SYNC_ERROR_LABEL[d.lastErrorCode] ? <> — {SYNC_ERROR_LABEL[d.lastErrorCode]}</> : null}
+            {messageForCode(d.lastErrorCode, -1)}
             {d.lastErrorDetails.length ? (
               <ul className="mt6" style={{ margin: '6px 0 0', paddingLeft: 18 }}>
-                {d.lastErrorDetails.map((e) => (
-                  <li key={e.field + e.code}>
-                    <span className="mono">{e.field}</span>: {e.code}
-                  </li>
+                {[...new Set(d.lastErrorDetails.map((e) => fieldName(e.field)))].map((name) => (
+                  <li key={name}>{name}</li>
                 ))}
               </ul>
             ) : null}

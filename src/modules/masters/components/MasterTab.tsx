@@ -21,14 +21,9 @@ type Status = 'all' | 'active' | 'inactive';
 const PAGE_SIZE = 20;
 const FORM_FIELDS = ['code', 'name', 'description', 'isMandatory', 'nameEn', 'displayOrder'] as const;
 
-/* Field errors from a 422 / 409 response, mapped onto the form. */
+/* Field errors from a 422 / 409 response, mapped onto the form by each detail's field (never by matching text). */
 function serverFieldErrors(err: unknown): Partial<Record<keyof MasterFormValues, string>> {
-  if (!(err instanceof ApiError)) return {};
-  if (err.status === 409) {
-    if (/ code /i.test(err.message)) return { code: err.message };
-    if (/ name /i.test(err.message)) return { name: err.message };
-    return {};
-  }
+  if (!(err instanceof ApiError) || (err.code !== 'VALIDATION_ERROR' && err.code !== 'CONFLICT')) return {};
   const out: Partial<Record<keyof MasterFormValues, string>> = {};
   for (const d of err.details) {
     const f = d.field?.replace(/^body\./, '');

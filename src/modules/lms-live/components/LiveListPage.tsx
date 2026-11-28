@@ -3,35 +3,24 @@ import { useEffect, type ReactNode } from 'react';
 import { Callout, PageHead } from '../../../components/ui';
 import DataTable, { type Column, type SearchKey } from '../../../components/tables/DataTable';
 import { ApiError } from '../../../services/api-client';
+import { messageForCode, userMessage } from '../../../services/error-messages';
 import type { LiveResult } from '../types/lmsLive.types';
 import { DataSourceBadge } from './DataSource';
 
-/* Why a live read failed, in words a Panel user can act on (codes from amrut-kalash-api docs/lms-reads/README.md). */
-const ERROR_TEXT: Record<string, string> = {
-  LMS_TIMEOUT: 'The LMS did not answer in time.',
-  LMS_UNREACHABLE: 'The LMS cannot be reached.',
-  LMS_UNAVAILABLE: 'The LMS is temporarily unavailable.',
-  LMS_RATE_LIMITED: 'The LMS is busy (too many requests).',
-  LMS_KEY_REJECTED: 'The LMS refused Amrut’s tenant key.',
-  LMS_BAD_ANSWER: 'The LMS sent an answer the Panel cannot read.',
-  LMS_NOT_CONFIGURED: 'The LMS link is not configured on the server.',
-  LMS_NOT_FOUND: 'The LMS does not offer this data yet.',
-  LMS_LIVE_DATA_OFF: 'Live LMS data has just been switched off. Reload the page.',
-  DYNAMIC_MODULES_DISABLED: 'The LMS curriculum is switched off on the server. Reload the page.',
-  LMS_READS_DISABLED: 'Live LMS reads are switched off on the server. Reload the page.',
-};
-
-/* The error state of a live screen: what failed and a retry. Never replaced by local data. */
+/*
+ * The error state of a live screen: what failed (the catalogue sentence for its code, error-messages.ts) and a retry.
+ * Never replaced by local data. The LMS request reference stays, for support.
+ */
 export function LiveError({ error, onRetry }: { error: unknown; onRetry: () => void }) {
   const code = error instanceof ApiError ? error.code : 'ERROR';
   const requestId = error instanceof ApiError ? error.details.find((d) => d.field === 'lmsRequestId')?.message : undefined;
   return (
     <div role="alert">
       <Callout tone="err" title="Live LMS data could not be loaded">
-        <div>{ERROR_TEXT[code] ?? (error instanceof Error ? error.message : 'Request failed.')}</div>
+        <div>{error instanceof ApiError ? userMessage(error.message, code, error.status) : messageForCode(code, -1)}</div>
         <div className="muted mt8" style={{ fontSize: 12 }}>
-          Code {code}
-          {requestId ? ` · LMS request ${requestId}` : ''}. No local data is shown while live data is switched on.
+          No local data is shown while live data is switched on.
+          {requestId ? ` Reference for support: ${requestId}.` : ''}
         </div>
         <button type="button" className="btn sm mt10" onClick={onRetry}>
           Retry

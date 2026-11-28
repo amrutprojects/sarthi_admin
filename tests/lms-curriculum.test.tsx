@@ -165,9 +165,9 @@ describe('<LmsCurriculumPage>', () => {
   });
 
   it.each([
-    ['LMS_UNREACHABLE', 503, 'The LMS cannot be reached.'],
-    ['LMS_KEY_REJECTED', 503, 'The LMS refused Amrut’s tenant key.'],
-    ['DYNAMIC_MODULES_DISABLED', 404, 'The LMS curriculum is switched off on the server. Reload the page.'],
+    ['LMS_UNREACHABLE', 503, 'The LMS cannot be reached right now.'],
+    ['LMS_KEY_REJECTED', 503, 'The LMS did not accept the connection from this panel.'],
+    ['DYNAMIC_MODULES_DISABLED', 404, 'The LMS curriculum is not switched on yet.'],
   ])('%s is shown as an error', async (code, status, text) => {
     vi.spyOn(lmsLiveApi, 'curriculum').mockRejectedValue(new ApiError('x', status, code));
     at('/lms/curriculum/SYN-COURSE');

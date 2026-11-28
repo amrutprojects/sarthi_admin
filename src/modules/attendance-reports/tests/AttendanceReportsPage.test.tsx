@@ -187,7 +187,8 @@ describe('AttendanceReportsPage', () => {
       .mockResolvedValue(report());
     renderWithProviders(<AttendanceReportsPage />);
     expect(await screen.findByText('The LMS cannot be reached right now')).toBeInTheDocument();
-    expect(screen.getByText(/LMS_TIMEOUT/)).toBeInTheDocument();
+    expect(screen.getByText('The LMS took too long to answer. Try again in a minute.')).toBeInTheDocument();
+    expect(screen.queryByText(/LMS_TIMEOUT/)).not.toBeInTheDocument();
     expect(screen.queryByRole('table')).not.toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: 'Try again' }));
     expect(await screen.findByRole('button', { name: 'Pune' })).toBeInTheDocument();

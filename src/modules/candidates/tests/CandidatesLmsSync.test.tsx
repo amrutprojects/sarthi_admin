@@ -109,7 +109,7 @@ describe('CandidatesPage — M1 LMS sync view', () => {
     expect(await screen.findByRole('columnheader', { name: 'LMS sync' })).toBeInTheDocument();
     const asha = (await screen.findByText('Asha Example')).closest('tr')!;
     expect(within(asha).getByText('Failed')).toBeInTheDocument();
-    expect(within(asha).getByText('LMS_REJECTED_FIELDS')).toBeInTheDocument();
+    expect(within(asha).getByText('The LMS did not accept some details')).toBeInTheDocument();
     expect(within(screen.getByText('Ravi Example').closest('tr')!).getByText('Not synced')).toBeInTheDocument();
     const chips = screen.getByRole('group', { name: 'Sync flags' });
     expect(within(chips).getByRole('button', { name: 'Synced 10' })).toBeInTheDocument();

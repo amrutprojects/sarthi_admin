@@ -63,9 +63,9 @@ describe('LmsSyncCard', () => {
   it('shows the flag, LMS status and reasons, attempts, last error with field codes and the history', async () => {
     vi.spyOn(lmsSyncApi, 'detail').mockResolvedValue(detail());
     renderWithProviders(<LmsSyncCard studentId="s1" />);
-    expect((await screen.findAllByText('LMS_REJECTED_FIELDS')).length).toBeGreaterThan(0);
-    expect(screen.getByText(/The LMS rejected some fields/)).toBeInTheDocument();
-    expect(screen.getByText('pin_code')).toBeInTheDocument();
+    expect((await screen.findAllByText(/The LMS did not accept some/)).length).toBeGreaterThan(0);
+    expect(screen.queryByText('LMS_REJECTED_FIELDS')).not.toBeInTheDocument();
+    expect(screen.getByText('Pin code')).toBeInTheDocument();
     expect(screen.getByText('INVALID')).toBeInTheDocument();
     expect(screen.getByText('PIN_FORMAT')).toBeInTheDocument();
     expect(screen.getByText('2')).toBeInTheDocument();

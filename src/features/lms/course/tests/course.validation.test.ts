@@ -37,17 +37,17 @@ describe('isAllowedRichText (the server allow-list)', () => {
 describe('course field rules', () => {
   it('code: required, 2–20, A–Z 0–9 hyphen, upper-cased', () => {
     expect(courseCodeError('  ')).toBe('Enter a course code.');
-    expect(courseCodeError('A')).toBe('Must be at least 2 characters');
-    expect(courseCodeError('A'.repeat(21))).toBe('Must be at most 20 characters');
+    expect(courseCodeError('A')).toBe('The course code must be at least 2 characters.');
+    expect(courseCodeError('A'.repeat(21))).toBe('The course code must be at most 20 characters.');
     expect(courseCodeError('AK_PROG')).toBe('Use capital letters, digits and hyphens.');
     expect(courseCodeError(' ak-prog ')).toBeUndefined();
   });
 
   it('title: required, 3–120 after collapsing spaces, the catalogue character set', () => {
     expect(courseTitleError('')).toBe('Enter a course title.');
-    expect(courseTitleError('  Ab   ')).toBe('Must be at least 3 characters');
+    expect(courseTitleError('  Ab   ')).toBe('The course title must be at least 3 characters.');
     expect(courseTitleError(' A   b ')).toBeUndefined();
-    expect(courseTitleError('x'.repeat(121))).toBe('Must be at most 120 characters');
+    expect(courseTitleError('x'.repeat(121))).toBe('The course title must be at most 120 characters. Shorten it.');
     expect(courseTitleError('-Leading hyphen')).toBe('Use letters, digits, spaces and . , ( ) - / & only');
     expect(courseTitleError('Digital Skills (Module 3) & Practice')).toBeUndefined();
   });

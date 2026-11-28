@@ -17,7 +17,7 @@ describe('Module form rules (mirror of the backend validator and service)', () =
     expect(e.title).toBe('Enter a module title.');
     expect(create({ moduleNumber: '5' }).moduleNumber).toBe('Select module 1, 2, 3 or 4.');
     expect(create({ title: '  ab  ' }).title).toBe('Enter a module title.');
-    expect(create({ title: 'x'.repeat(161) }).title).toBe('Must be at most 160 characters');
+    expect(create({ title: 'x'.repeat(161) }).title).toBe('The module title must be at most 160 characters. Shorten it.');
     expect(create({ title: 'Intro <b>bold</b>' }).title).toBe('Enter the title as plain text.');
     /* The em dash of Table 7's Module 3 title is fine; a "<" that opens no tag is plain text. */
     expect(create({ title: 'Domain-Specific — track 1 < 2' }).title).toBeUndefined();
@@ -27,12 +27,12 @@ describe('Module form rules (mirror of the backend validator and service)', () =
     expect(create({ coreHours: 'abc' }).coreHours).toBe('Enter the core hours of the module.');
     expect(create({ coreHours: '0' }).coreHours).toBe('Enter the core hours of the module.');
     expect(create({ coreHours: '-4' }).coreHours).toBe('Enter the core hours of the module.');
-    expect(create({ coreHours: '60.125', syllabusRef: 'Doc' }).coreHours).toBe('Use at most 2 decimals');
-    expect(create({ coreHours: '10000', syllabusRef: 'Doc' }).coreHours).toBe('Must be at most 9999.99');
+    expect(create({ coreHours: '60.125', syllabusRef: 'Doc' }).coreHours).toBe('Use at most 2 decimal places, for example 12.5.');
+    expect(create({ coreHours: '10000', syllabusRef: 'Doc' }).coreHours).toBe('Enter at most 9999.99 hours.');
     const e = create({ deliveryPattern: 'SESSIONS', coreHours: '60', syllabusRef: 'Doc', sessions: '2.5', sessionHours: '0' });
     expect(e.sessions).toBe('Enter a whole number of sessions.');
     expect(e.sessionHours).toBe('Enter whole session hours.');
-    expect(create({ syllabusRef: 'x'.repeat(121) }).syllabusRef).toBe('Must be at most 120 characters');
+    expect(create({ syllabusRef: 'x'.repeat(121) }).syllabusRef).toBe('The syllabus reference must be at most 120 characters. Shorten it.');
   });
 
   it('sessions × session hours must equal the core hours (message on sessions)', () => {
@@ -70,7 +70,7 @@ describe('Module form rules (mirror of the backend validator and service)', () =
     expect(create({ description: '<p>Outcomes: <b>speak</b> and <a href="https://example.org/x" target="_blank">read</a></p>' }).description).toBeUndefined();
     expect(create({ description: '<script>alert(1)</script>' }).description).toMatch(/remove other markup and scripts/);
     expect(create({ description: '<a href="http://x.org">x</a>' }).description).toMatch(/https links/);
-    expect(create({ description: 'x'.repeat(3001) }).description).toBe('Shorten the text.');
+    expect(create({ description: 'x'.repeat(3001) }).description).toBe('The description must be at most 3000 characters. Shorten it.');
     expect(isAllowedRichText('a < b and <br>')).toBe(true);
     expect(isAllowedRichText('<p onclick="x">a</p>')).toBe(false);
   });
@@ -117,7 +117,7 @@ describe('Module form rules (mirror of the backend validator and service)', () =
 
   it('the prescribed-modules syllabus reference is required, 1–120 characters', () => {
     expect(prescribedSyllabusRefRule.safeParse('   ').error?.issues[0].message).toBe('Enter the syllabus reference.');
-    expect(prescribedSyllabusRefRule.safeParse('x'.repeat(121)).error?.issues[0].message).toBe('Must be at most 120 characters');
+    expect(prescribedSyllabusRefRule.safeParse('x'.repeat(121)).error?.issues[0].message).toBe('The syllabus reference must be at most 120 characters. Shorten it.');
     expect(prescribedSyllabusRefRule.safeParse(' Final syllabus v1 ').data).toBe('Final syllabus v1');
   });
 

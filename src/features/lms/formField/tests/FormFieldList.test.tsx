@@ -274,7 +274,7 @@ describe('<FormFieldList>', () => {
     await userEvent.click(screen.getByRole('switch', { name: 'Show deleted' }));
     await userEvent.click(within(await rowOf('Old Note')).getByRole('button', { name: 'Restore Old Note' }));
     await userEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Restore' }));
-    expect(await screen.findByText('A field with this label already exists in the form: This label is already used in the form.')).toBeInTheDocument();
+    expect(await screen.findByText('A field with this label already exists in the form This label is already used in the form.')).toBeInTheDocument();
     expect(screen.queryByText('Custom field restored (archived)')).not.toBeInTheDocument();
     /* Still deleted: the row keeps its badge. */
     expect(within(await rowOf('Old Note')).getByText('Deleted')).toBeInTheDocument();

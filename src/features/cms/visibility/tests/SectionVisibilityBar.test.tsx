@@ -348,7 +348,7 @@ describe('the "Show on website" bar of Home Page Management', () => {
   it.each([
     [409, 'This section has changed since you opened it. Reload and try again.', 'This section has changed since you opened it.'],
     [404, 'This section has not been configured yet. Run the database seed to create it.', 'This section has not been configured yet.'],
-    [403, 'You do not have permission to do this', 'Not permitted: You do not have permission to do this'],
+    [403, 'You do not have permission to do this', 'You do not have permission to do this'],
   ])('shows a %i as the server sent it, and leaves the switch as it was', async (status, message, shown) => {
     refusal = { status, message };
     renderAt('schemes');
@@ -368,7 +368,7 @@ describe('the "Show on website" bar of Home Page Management', () => {
     fetchMock.mockImplementationOnce(async () => respond(500, { success: false, message: 'Server error', error: { code: 'ERROR' } }));
     renderAt('about');
 
-    expect(await within(panel()).findByText(/Could not load whether this section is shown: Server error/)).toBeInTheDocument();
+    expect(await within(panel()).findByText(/Could not load whether this section is shown\. Something went wrong on our side\./)).toBeInTheDocument();
     expect(within(panel()).getByText('about content')).toBeInTheDocument();
     expect(within(panel()).queryByRole('switch')).not.toBeInTheDocument();
 

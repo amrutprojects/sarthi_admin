@@ -61,10 +61,10 @@ export default function LoginPage() {
       const access = { permissions: new Set(me.permissions), hiddenMenus: hiddenMenusOf(me), portal: me.portal };
       navigate(from && canOpenPath(from, access) ? from : homePath(access), { replace: true });
     } catch (err) {
-      if (err instanceof ApiError && err.status === 401) setError(T('ईमेल किंवा पासवर्ड चुकीचा आहे.', 'Invalid email or password.'));
+      if (err instanceof ApiError && err.status === 401) setError(T('ईमेल किंवा पासवर्ड चुकीचा आहे.', 'The email or password is not correct. Check them and try again.'));
       else if (err instanceof ApiError && err.status === 429)
-        setError(T('खूप प्रयत्न झाले. थोड्या वेळाने पुन्हा प्रयत्न करा.', 'Too many attempts. Please try again later.'));
-      else setError(err instanceof ApiError ? err.fullMessage : 'Sign-in failed.');
+        setError(T('खूप प्रयत्न झाले. थोड्या वेळाने पुन्हा प्रयत्न करा.', 'Too many sign-in attempts. Wait a few minutes and try again.'));
+      else setError(err instanceof ApiError ? err.fullMessage : 'Sign-in did not work. Try again.');
     } finally {
       setBusy(false);
     }

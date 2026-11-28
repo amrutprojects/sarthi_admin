@@ -100,7 +100,9 @@ describe('<MasterTab>', () => {
     permissions.add('document-types.create');
     vi.mocked(masterApi.list).mockResolvedValue(page([]));
     vi.mocked(masterApi.create).mockRejectedValue(
-      new ApiError('A document type with this code already exists (reserved by a deleted record)', 409, 'CONFLICT'),
+      new ApiError('A document type with this code already exists. A deleted record still uses it, so choose another', 409, 'CONFLICT', [
+        { field: 'body.code', message: 'A document type with this code already exists. A deleted record still uses it, so choose another' },
+      ]),
     );
     renderWithProviders(<MasterTab master={docTypes} />);
     await userEvent.click(await screen.findByRole('button', { name: /Add document type/ }));
@@ -115,7 +117,7 @@ describe('<MasterTab>', () => {
         expect.any(String),
       ),
     );
-    expect(await screen.findByText(/reserved by a deleted record/)).toBeInTheDocument();
+    expect(await screen.findByText(/A deleted record still uses it/)).toBeInTheDocument();
   });
 
   it('lists castes in their display order, with the English name, and saves both fields', async () => {

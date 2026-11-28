@@ -72,7 +72,7 @@ export const optionalRichText = (max: number, tooLong = 'Shorten the text.') =>
 
 export const optionalText = (max: number) =>
   z.string().superRefine((raw, ctx) => {
-    if (raw.trim().length > max) issue(ctx, `Must be at most ${max} characters`);
+    if (raw.trim().length > max) issue(ctx, `This text must be at most ${max} characters. Shorten it.`);
   });
 
 /* Create checks the course, module and track; Edit only the four editable fields (module and track are fixed). */

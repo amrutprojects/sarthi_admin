@@ -85,7 +85,7 @@ export default function CreatePrescribedDialog({ courses, initialCourseId, onClo
     : existing.loading
       ? 'Checking the modules of the course…'
       : existing.error
-        ? `Could not read the modules of the course (${existing.error.message}). The server still creates only the missing ones.`
+        ? `Could not check the modules the course already has. ${existing.error.message} Creating still adds only the missing modules.`
         : complete
           ? 'This course already has its four modules: nothing would be created.'
           : present.size

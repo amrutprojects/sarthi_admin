@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ApiError, onUnauthorized, request, requestBlob, setCsrfToken } from '../src/services/api-client';
+import { ERROR_MESSAGES, messageForCode, messageForStatus } from '../src/services/error-messages';
 
 const respond = (status: number, body: unknown) =>
   vi.fn().mockResolvedValue({ ok: status < 400, status, statusText: '', json: () => Promise.resolve(body) } as Response);
@@ -62,7 +63,39 @@ describe('api-client', () => {
     const err = (await request('/users', { method: 'POST', body: {} }).catch((e: unknown) => e)) as ApiError;
     expect(err).toBeInstanceOf(ApiError);
     expect(err).toMatchObject({ status: 422, code: 'VALIDATION_ERROR' });
-    expect(err.fullMessage).toBe('Validation failed: bad');
+    expect(err.fullMessage).toBe('Validation failed bad.');
+  });
+
+  it('shows the catalogue sentence for 5xx and integration codes, never the server text, codes or support details', async () => {
+    vi.stubGlobal('fetch', respond(500, { success: false, message: 'QueryFailedError: relation "x" does not exist', error: { code: 'INTERNAL_ERROR' } }));
+    const crash = (await request('/users').catch((e: unknown) => e)) as ApiError;
+    expect(crash.message).toBe(messageForCode('INTERNAL_ERROR', 500));
+    expect(crash.message).not.toMatch(/QueryFailed|relation/);
+
+    vi.stubGlobal(
+      'fetch',
+      respond(503, {
+        success: false,
+        message: 'The LMS refused the Amrut tenant key (401 HTTP_401)',
+        error: { code: 'LMS_KEY_REJECTED', details: [{ field: 'lmsCode', message: 'HTTP_401' }, { field: 'lmsRequestId', message: 'r-1' }] },
+      }),
+    );
+    const lms = (await request('/lms-reads/batches').catch((e: unknown) => e)) as ApiError;
+    expect(lms.fullMessage).toBe(ERROR_MESSAGES.LMS_KEY_REJECTED);
+    expect(lms.details).toHaveLength(2);
+
+    vi.stubGlobal('fetch', respond(409, { success: false, message: 'A centre with this code already exists', error: { code: 'CONFLICT' } }));
+    expect(((await request('/centres').catch((e: unknown) => e)) as ApiError).message).toBe('A centre with this code already exists');
+
+    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new TypeError('Failed to fetch')));
+    const offline = (await request('/users').catch((e: unknown) => e)) as ApiError;
+    expect(offline.message).toBe('The server cannot be reached. Check your internet connection and try again.');
+  });
+
+  it('has a sentence for every status class', () => {
+    for (const status of [0, 400, 401, 403, 404, 409, 413, 418, 422, 429, 500, 502, 503])
+      expect(messageForStatus(status)).toMatch(/^[A-Z].*\.$/);
+    expect(messageForCode('NOT_A_CODE', 502)).toBe(ERROR_MESSAGES.INTERNAL_ERROR);
   });
 
   it('notifies the app on 401 (sign out), except when told not to', async () => {

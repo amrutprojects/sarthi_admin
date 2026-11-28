@@ -231,8 +231,7 @@ const lengthError = (raw: string, min: number): string | undefined => {
   const t = raw.trim();
   if (!WHOLE.test(t)) return 'Enter a whole number';
   const n = Number(t);
-  if (n < min) return `Must be at least ${min}`;
-  if (n > RULE_LENGTH_MAX) return `Must be at most ${RULE_LENGTH_MAX}`;
+  if (n < min || n > RULE_LENGTH_MAX) return `Enter a whole number from ${min} to ${RULE_LENGTH_MAX}.`;
   return undefined;
 };
 
@@ -273,7 +272,7 @@ function checkRules(ctx: z.RefinementCtx, dataType: string, r: RuleValues, optio
     const raw = r[k];
     if (k === 'pattern') {
       if (raw === '') continue;
-      if (raw.length > RULE_PATTERN_MAX) at(k, `Must be at most ${RULE_PATTERN_MAX} characters`);
+      if (raw.length > RULE_PATTERN_MAX) at(k, `The pattern must be at most ${RULE_PATTERN_MAX} characters. Shorten it.`);
       else if (!validRegex(raw)) at(k, 'Enter a valid regular expression');
       continue;
     }
@@ -307,7 +306,7 @@ function checkRules(ctx: z.RefinementCtx, dataType: string, r: RuleValues, optio
   if (dataType === 'MULTIPLE_CHOICE' && optionCount && !failed) {
     for (const k of ['minSelected', 'maxSelected'] as const) {
       const n = num[k];
-      if (n !== undefined && n > optionCount) at(k, `Must be at most the number of options (${optionCount})`);
+      if (n !== undefined && n > optionCount) at(k, `This cannot be more than the number of options (${optionCount}). Lower it or add options.`);
     }
   }
 }
@@ -361,11 +360,11 @@ export const formFieldSchema = ({ mode, isCustom, requiredStages, sensitivities 
       /* F-LMS-FFC-03: label ≤ 80 (required), help text ≤ 200, the same per language. */
       const label = collapse(v.label);
       if (!label) issue(ctx, ['label'], 'Enter a label.');
-      else if (label.length > LABEL_MAX) issue(ctx, ['label'], `Must be at most ${LABEL_MAX} characters`);
-      if (v.helpText.trim().length > HELP_TEXT_MAX) issue(ctx, ['helpText'], `Must be at most ${HELP_TEXT_MAX} characters`);
+      else if (label.length > LABEL_MAX) issue(ctx, ['label'], `The label must be at most ${LABEL_MAX} characters. Shorten it.`);
+      if (v.helpText.trim().length > HELP_TEXT_MAX) issue(ctx, ['helpText'], `The help text must be at most ${HELP_TEXT_MAX} characters. Shorten it.`);
       for (const [code, t] of Object.entries(v.translations)) {
-        if (collapse(t.label).length > LABEL_MAX) issue(ctx, ['translations', code, 'label'], `Must be at most ${LABEL_MAX} characters`);
-        if (t.helpText.trim().length > HELP_TEXT_MAX) issue(ctx, ['translations', code, 'helpText'], `Must be at most ${HELP_TEXT_MAX} characters`);
+        if (collapse(t.label).length > LABEL_MAX) issue(ctx, ['translations', code, 'label'], `The translated label must be at most ${LABEL_MAX} characters. Shorten it.`);
+        if (t.helpText.trim().length > HELP_TEXT_MAX) issue(ctx, ['translations', code, 'helpText'], `The translated help text must be at most ${HELP_TEXT_MAX} characters. Shorten it.`);
       }
 
       /* F-LMS-FFC-08: a section of the form, or a custom section (upper-case code), and the order within it. */
@@ -374,9 +373,9 @@ export const formFieldSchema = ({ mode, isCustom, requiredStages, sensitivities 
       else if (!SECTION_CODE_PATTERN.test(section)) issue(ctx, ['sectionCode'], 'Use 1–40 capital letters, digits and underscores, starting with a letter.');
       const order = v.sortOrder.trim();
       if (order) {
-        if (!WHOLE.test(order)) issue(ctx, ['sortOrder'], 'Enter a whole number');
-        else if (Number(order) < 0) issue(ctx, ['sortOrder'], 'Must be at least 0');
-        else if (Number(order) > SORT_ORDER_MAX) issue(ctx, ['sortOrder'], `Must be at most ${SORT_ORDER_MAX}`);
+        if (!WHOLE.test(order)) issue(ctx, ['sortOrder'], `Enter a whole number from 0 to ${SORT_ORDER_MAX} for the display order.`);
+        else if (Number(order) < 0) issue(ctx, ['sortOrder'], `Enter a whole number from 0 to ${SORT_ORDER_MAX} for the display order.`);
+        else if (Number(order) > SORT_ORDER_MAX) issue(ctx, ['sortOrder'], `Enter a whole number from 0 to ${SORT_ORDER_MAX} for the display order.`);
       }
 
       /* F-LMS-FFC-07: type, options and rules of a custom field. */
@@ -385,12 +384,12 @@ export const formFieldSchema = ({ mode, isCustom, requiredStages, sensitivities 
         const choice = isChoiceType(v.dataType);
         if (choice) {
           if (!v.options.length) issue(ctx, ['options'], CHOICE_NEEDS_OPTIONS);
-          else if (v.options.length > OPTIONS_MAX) issue(ctx, ['options'], `At most ${OPTIONS_MAX} options`);
+          else if (v.options.length > OPTIONS_MAX) issue(ctx, ['options'], `A field can have at most ${OPTIONS_MAX} options. Remove some.`);
           const seen = new Set<string>();
           v.options.forEach((o, i) => {
             const value = collapse(o.value);
             if (!value) issue(ctx, ['options', i, 'value'], 'Enter the option.');
-            else if (value.length > OPTION_MAX_LENGTH) issue(ctx, ['options', i, 'value'], `Must be at most ${OPTION_MAX_LENGTH} characters`);
+            else if (value.length > OPTION_MAX_LENGTH) issue(ctx, ['options', i, 'value'], `An option must be at most ${OPTION_MAX_LENGTH} characters. Shorten it.`);
             else if (seen.has(value.toLowerCase())) issue(ctx, ['options', i, 'value'], 'Each option can be listed only once.');
             if (value) seen.add(value.toLowerCase());
           });

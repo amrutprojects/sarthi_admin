@@ -61,7 +61,6 @@ const en = {
   errorTitle: 'The report could not be loaded',
   retry: 'Try again',
   badRange: 'Choose a start date on or before the end date, at most 366 days apart.',
-  errorCode: 'Code',
 };
 
 export type Labels = typeof en;
@@ -121,7 +120,6 @@ const mr: Labels = {
   errorTitle: 'अहवाल लोड करता आला नाही',
   retry: 'पुन्हा प्रयत्न करा',
   badRange: 'सुरुवातीची तारीख शेवटच्या तारखेच्या आधी किंवा त्याच दिवशी निवडा; कमाल ३६६ दिवस.',
-  errorCode: 'कोड',
 };
 
 export const LABELS: Record<Lang, Labels> = { en, mr };

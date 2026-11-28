@@ -77,9 +77,9 @@ describe('Course form (Add)', () => {
     expect(screen.getByText('Enter a course title.')).toBeInTheDocument();
 
     await userEvent.type(screen.getByLabelText(/Course Title/), 'Ab');
-    expect(await screen.findByText('Must be at least 3 characters')).toBeInTheDocument();
+    expect(await screen.findByText('The course title must be at least 3 characters.')).toBeInTheDocument();
     await userEvent.type(screen.getByLabelText(/Course Code/), 'A');
-    expect(await screen.findByText('Must be at least 2 characters')).toBeInTheDocument();
+    expect(await screen.findByText('The course code must be at least 2 characters.')).toBeInTheDocument();
     expect(courseService.create).not.toHaveBeenCalled();
   });
 

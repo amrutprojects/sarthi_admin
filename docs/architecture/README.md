@@ -24,6 +24,7 @@ Component → useXxx() hook (TanStack Query) → xxxApi service → api-client �
 
 - Reads are queries with keys from a per-module key factory (`userKeys`); writes are mutations that invalidate those keys.
 - Errors surface as `ApiError` (`status`, `code`, `details`); 401 anywhere signs the user out; 403 shows a "not permitted" state; 422 field details are mapped onto form fields.
+- The text a person sees comes from `src/services/error-messages.ts`: one plain sentence per API error code (what happened, what to do, where to go) and a fallback per status class. The server's own sentence is kept only for codes it words per case (validation, conflict, not found, permission, form-field codes) below 500. Field details are mapped onto form fields by `details[].field`, never by matching text. Codes, statuses and library text are never shown; the LMS request reference is shown for support.
 
 ## Authentication and permissions
 

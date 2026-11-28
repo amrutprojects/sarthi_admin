@@ -5,7 +5,7 @@ import { ConfirmModal, toastError, toastOk } from '../../../components/feedback/
 import Icon from '../../../components/ui/Icon';
 import { ServerTable, fmtDate, type ServerColumn } from '../../students';
 import { useLmsSyncList, useSyncActions, type LmsSyncFeature } from '../hooks/useLmsSync';
-import { BULK_PUSH_MAX, SYNC_ERROR_LABEL, SYNC_FLAGS, isSyncFlag, type LmsSyncRow, type SyncFlag } from '../types/lmsSync.types';
+import { BULK_PUSH_MAX, SYNC_FLAGS, syncErrorLabel, isSyncFlag, type LmsSyncRow, type SyncFlag } from '../types/lmsSync.types';
 import { SYNC_FLAG_LABEL, SyncFlagBadge } from './SyncFlagBadge';
 
 const PAGE_SIZE = 25;
@@ -44,9 +44,7 @@ const COLUMNS: ServerColumn<Row>[] = [
     l: 'Last error',
     render: (s) =>
       s.lastErrorCode ? (
-        <span className="mono fs12" title={SYNC_ERROR_LABEL[s.lastErrorCode]}>
-          {s.lastErrorCode}
-        </span>
+        <span className="fs12">{syncErrorLabel(s.lastErrorCode)}</span>
       ) : (
         '—'
       ),

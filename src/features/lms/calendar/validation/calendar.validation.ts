@@ -114,8 +114,8 @@ export const calendarFormSchema = z
 
       const name = normalizeName(h.name);
       if (!name) issue(ctx, ['holidays', i, 'name'], 'Enter the holiday name.');
-      else if (name.length < 2) issue(ctx, ['holidays', i, 'name'], 'Must be at least 2 characters');
-      else if (name.length > 80) issue(ctx, ['holidays', i, 'name'], 'Must be at most 80 characters');
+      else if (name.length < 2) issue(ctx, ['holidays', i, 'name'], 'The holiday name must be at least 2 characters.');
+      else if (name.length > 80) issue(ctx, ['holidays', i, 'name'], 'The holiday name must be at most 80 characters. Shorten it.');
     });
   });
 

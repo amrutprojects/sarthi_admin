@@ -2,11 +2,11 @@ import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import AS from '../../legacy';
 import { Modal } from '../ui/Overlay';
 import { ApiError } from '../../services/api-client';
+import { messageForCode } from '../../services/error-messages';
 
-/* Toast an API failure with the backend's message (and field details). */
+/* Toast an API failure: the plain sentence for its code (error-messages.ts) and any field sentences. */
 export function toastError(err: unknown): void {
-  const msg = err instanceof ApiError ? (err.status === 403 ? 'Not permitted: ' : '') + err.fullMessage : 'Something went wrong';
-  AS.ui.toast(msg, 'err');
+  AS.ui.toast(err instanceof ApiError ? err.fullMessage : messageForCode('ERROR', -1), 'err');
 }
 
 export const toastOk = (msg: string) => AS.ui.toast(msg, 'ok');
@@ -23,7 +23,7 @@ export function useApiData<T>(load: () => Promise<T>, deps: unknown[] = []) {
       setData(await load());
       setError(null);
     } catch (err) {
-      setError(err instanceof ApiError ? err : new ApiError('Failed to load', 0, 'ERROR'));
+      setError(err instanceof ApiError ? err : new ApiError(messageForCode('ERROR', -1), -1, 'ERROR'));
     } finally {
       setLoading(false);
     }

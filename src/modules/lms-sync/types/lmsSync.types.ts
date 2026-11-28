@@ -91,11 +91,14 @@ export const BULK_PUSH_MAX = 500;
 
 /* Error codes in lastErrorCode besides LMS_<status> and the LMS's own (lms-sync.constants.ts SYNC_ERROR). */
 export const SYNC_ERROR_LABEL: Record<string, string> = {
-  MISSING_REQUIRED_FIELDS: 'Required fields are empty in Amrut',
-  LMS_REJECTED_FIELDS: 'The LMS rejected some fields',
+  MISSING_REQUIRED_FIELDS: 'Required details are missing',
+  LMS_REJECTED_FIELDS: 'The LMS did not accept some details',
   LMS_UNAVAILABLE: 'The LMS could not be reached; it will be tried again',
   NOT_ELIGIBLE: 'No longer approved or active',
+  LMS_DUPLICATE_SUSPECT: 'May already be in the LMS',
 };
+/* A short label for a sync error code; never the code itself. */
+export const syncErrorLabel = (code: string) => SYNC_ERROR_LABEL[code] ?? 'Could not be sent';
 
 /* Scopes of an Amrut-issued key (api-key.secret.ts API_KEY_SCOPES); the LMS needs all three. */
 export const API_KEY_SCOPES = ['lms.students.match', 'lms.students.create', 'lms.students.update'] as const;

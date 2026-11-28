@@ -331,9 +331,10 @@ describe('on: live from the LMS', () => {
     renderWithProviders(<BatchesPage />);
     const alert = await screen.findByRole('alert');
     expect(alert).toHaveTextContent('Live LMS data could not be loaded');
-    expect(alert).toHaveTextContent('The LMS is temporarily unavailable.');
-    expect(alert).toHaveTextContent('LMS_UNAVAILABLE');
-    expect(alert).toHaveTextContent('rq-9');
+    expect(alert).toHaveTextContent('The LMS is not available right now. Try again in a few minutes.');
+    expect(alert).not.toHaveTextContent('LMS_UNAVAILABLE');
+    expect(alert).not.toHaveTextContent('LMS down');
+    expect(alert).toHaveTextContent('Reference for support: rq-9.');
     expect(screen.queryByText(SAMPLE_BATCH_ID)).not.toBeInTheDocument();
     expect(screen.queryByText('Local data')).not.toBeInTheDocument();
     await userEvent.click(within(alert).getByRole('button', { name: 'Retry' }));

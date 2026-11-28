@@ -10,6 +10,8 @@
  * - A 401 on an authenticated call notifies the app (onUnauthorized), which shows the login page.
  */
 
+import { messageForCode, userMessage } from './error-messages';
+
 export const API_BASE_URL: string = (import.meta.env.VITE_API_BASE_URL || '/api/v1').replace(/\/$/, '');
 
 let csrfToken: string | null = null;
@@ -40,11 +42,33 @@ export class ApiError extends Error {
     this.name = 'ApiError';
   }
 
-  /* Human-readable message including field details, for toasts. */
+  /*
+   * The message plus the field sentences, for toasts and banners. Details that carry codes or references for
+   * support (LMS codes, request ids, retry hints, setting blockers) are never shown as text.
+   */
   get fullMessage(): string {
-    return this.details.length ? `${this.message}: ${this.details.map((d) => d.message).join('; ')}` : this.message;
+    const lines = this.fieldMessages.filter((m) => m !== this.message);
+    return lines.length ? [this.message, ...lines.map(sentence)].join(' ') : this.message;
+  }
+
+  /* The details that are sentences for a person (field messages), without the support codes. */
+  get fieldMessages(): string[] {
+    if (this.code.startsWith('LMS_')) return [];
+    return this.details.filter((d) => !d.field || !SUPPORT_FIELDS.has(d.field)).map((d) => d.message);
   }
 }
+
+/* Detail fields that hold codes or references, not sentences. */
+const SUPPORT_FIELDS = new Set(['lmsCode', 'lmsRequestId', 'retryAfterSeconds', 'blocker', 'missing']);
+const sentence = (m: string) => (/[.!?]$/.test(m.trim()) ? m.trim() : `${m.trim()}.`);
+
+/* A failed answer → ApiError, with the sentence a person sees (error-messages.ts) and the details kept for forms. */
+function apiErrorFrom(status: number, json: Envelope<unknown> | null, fallbackCode = 'ERROR'): ApiError {
+  const code = json?.error?.code ?? fallbackCode;
+  return new ApiError(userMessage(json?.message, code, status), status, code, json?.error?.details ?? []);
+}
+
+const networkError = () => new ApiError(messageForCode('NETWORK_ERROR', 0), 0, 'NETWORK_ERROR');
 
 let unauthorizedHandler: (() => void) | null = null;
 export const onUnauthorized = (fn: (() => void) | null) => {
@@ -111,18 +135,13 @@ export async function request<T>(path: string, opts: RequestOptions = {}): Promi
     });
   } catch (err) {
     if ((err as Error).name === 'AbortError') throw err;
-    throw new ApiError('Cannot reach the server. Check that the backend is running.', 0, 'NETWORK_ERROR');
+    throw networkError();
   }
 
   const json = (await res.json().catch(() => null)) as Envelope<T> | null;
   if (!res.ok || !json?.success) {
     if (res.status === 401 && !opts.skipAuthHandling) unauthorizedHandler?.();
-    throw new ApiError(
-      json?.message || res.statusText || 'Request failed',
-      res.status,
-      json?.error?.code ?? 'ERROR',
-      json?.error?.details ?? [],
-    );
+    throw apiErrorFrom(res.status, json);
   }
   const out: ApiResult<T> = { data: json.data, meta: json.meta, message: json.message };
   /* G-2: live LMS reads say where the answer came from; other endpoints send neither field. */
@@ -153,17 +172,12 @@ export async function downloadFile(path: string, fileName: string): Promise<void
     res = await fetch(API_BASE_URL + path, { credentials: 'include' });
   } catch (err) {
     if ((err as Error).name === 'AbortError') throw err;
-    throw new ApiError('Cannot reach the server. Check that the backend is running.', 0, 'NETWORK_ERROR');
+    throw networkError();
   }
   if (res.status === 401) unauthorizedHandler?.();
   if (!res.ok) {
     const json = (await res.json().catch(() => null)) as Envelope<unknown> | null;
-    throw new ApiError(
-      json?.message || `Download failed (${res.status})`,
-      res.status,
-      json?.error?.code ?? 'DOWNLOAD_FAILED',
-      json?.error?.details ?? [],
-    );
+    throw apiErrorFrom(res.status, json, 'DOWNLOAD_FAILED');
   }
   const url = URL.createObjectURL(await res.blob());
   const a = document.createElement('a');
@@ -189,17 +203,12 @@ export async function requestBlob(path: string, opts: { signal?: AbortSignal; ac
     });
   } catch (err) {
     if ((err as Error).name === 'AbortError') throw err;
-    throw new ApiError('Cannot reach the server. Check that the backend is running.', 0, 'NETWORK_ERROR');
+    throw networkError();
   }
   if (res.status === 401) unauthorizedHandler?.();
   if (!res.ok) {
     const json = (await res.json().catch(() => null)) as Envelope<unknown> | null;
-    throw new ApiError(
-      json?.message || `Request failed (${res.status})`,
-      res.status,
-      json?.error?.code ?? 'ERROR',
-      json?.error?.details ?? [],
-    );
+    throw apiErrorFrom(res.status, json);
   }
   return res.blob();
 }

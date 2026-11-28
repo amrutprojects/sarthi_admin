@@ -802,17 +802,17 @@ describe('Top bar settings', () => {
   });
 
   it.each([
-    ['the Marathi digits switch', 'body.marathiNumerals', 'marathiNumerals must be true or false'],
+    ['the Marathi digits switch', 'body.marathiNumerals', 'Choose yes or no for Marathi numerals.'],
     /* A strict API from before the switch refuses the key at the body level. */
-    ['an API that does not know the switch yet', 'body', "Unrecognized key(s) in object: 'marathiNumerals'"],
+    ['an API that does not know the switch yet', 'body', 'This field is not accepted here: Marathi numerals. Remove it and try again.'],
   ])('reports a refusal of %s in a toast instead of failing silently', async (_case, field, message) => {
     vi.mocked(topBarService.updateSettings).mockRejectedValueOnce(
-      new ApiError('Validation failed', 422, 'VALIDATION_ERROR', [{ field, message }]),
+      new ApiError('Some details are missing or not valid. Correct the highlighted fields and try again.', 422, 'VALIDATION_ERROR', [{ field, message }]),
     );
     renderAt('/cms/top-bar/settings');
     await screen.findByLabelText('Government name (English)');
     await userEvent.click(screen.getByRole('button', { name: 'Save settings' }));
-    await waitFor(() => expect(toasts()).toHaveTextContent(`Validation failed: ${message}`));
+    await waitFor(() => expect(toasts()).toHaveTextContent(`Some details are missing or not valid. Correct the highlighted fields and try again. ${message}`));
     expect(currentPath()).toBe('/cms/top-bar/settings');
     expect(screen.getByRole('button', { name: 'Save settings' })).toBeEnabled();
   });

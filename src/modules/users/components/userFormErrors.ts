@@ -1,12 +1,15 @@
 import { ApiError } from '../../../services/api-client';
 import type { UserFormValues } from '../schemas/userSchema';
 
-/* Field errors from a 422 / 409 response, mapped onto the form. */
+const FIELDS = ['name', 'email', 'password'] as const;
+
+/* Field errors from a 422 / 409 response, mapped onto the form by each detail's field (never by matching text). */
 export function serverFieldErrors(err: unknown): Partial<Record<keyof UserFormValues, string>> {
-  if (!(err instanceof ApiError)) return {};
-  if (err.status === 409 && /email/i.test(err.message)) return { email: err.message };
+  if (!(err instanceof ApiError) || (err.code !== 'VALIDATION_ERROR' && err.code !== 'CONFLICT')) return {};
   const out: Partial<Record<keyof UserFormValues, string>> = {};
-  for (const d of err.details)
-    if (d.field && ['name', 'email', 'password'].includes(d.field)) out[d.field as keyof UserFormValues] = d.message;
+  for (const d of err.details) {
+    const f = d.field?.replace(/^body\./, '');
+    if (f && (FIELDS as readonly string[]).includes(f)) out[f as keyof UserFormValues] = d.message;
+  }
   return out;
 }

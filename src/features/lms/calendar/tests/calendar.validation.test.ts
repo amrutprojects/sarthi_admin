@@ -62,7 +62,7 @@ describe('calendar form rules (F-LMS-05)', () => {
     expect(out['holidays.1.date']).toBe('This date is already a holiday.');
     expect(out['holidays.2.date']).toBe('The date must be between 2026-06-01 and 2027-05-31.');
     expect(out['holidays.3.date']).toBe('Enter the holiday date.');
-    expect(out['holidays.3.name']).toBe('Must be at least 2 characters');
+    expect(out['holidays.3.name']).toBe('The holiday name must be at least 2 characters.');
     expect(out['holidays.0.date']).toBeUndefined();
   });
 
@@ -137,7 +137,7 @@ describe('learning configuration value rules (backend parseValue)', () => {
 
   it('requires a reason', () => {
     expect(check(hours, { reason: '  ' }).reason).toBe('Enter a reason.');
-    expect(check(hours, { reason: 'x'.repeat(501) }).reason).toBe('Must be at most 500 characters');
+    expect(check(hours, { reason: 'x'.repeat(501) }).reason).toBe('The reason must be at most 500 characters. Shorten it.');
   });
 
   it('checks whole numbers, percentages, ranges and enums with the server messages', () => {

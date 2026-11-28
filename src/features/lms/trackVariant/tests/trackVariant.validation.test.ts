@@ -53,7 +53,7 @@ describe('track variant form', () => {
     expect(messages(r)).toEqual({
       expectedTrackModules: 'Enter 22 or 23 from the track syllabus.',
       expectedOftCards: 'Enter 12 or 13 from the track syllabus.',
-      syllabusReference: 'Must be at most 120 characters',
+      syllabusReference: 'This text must be at most 120 characters. Shorten it.',
       description: RICH_TEXT_REFUSED,
     });
     expect(trackVariantFormSchema(shape, 'edit').safeParse({ ...emptyTrackVariantForm(), description: 'x'.repeat(3001) }).error?.issues[0].message).toBe(

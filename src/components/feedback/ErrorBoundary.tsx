@@ -8,12 +8,19 @@ interface State {
   error: Error | null;
 }
 
-/* Keeps the shell usable if one page throws; resets when the route changes. */
+/*
+ * Keeps the shell usable if one page throws; resets when the route changes. The person sees a plain sentence and a
+ * reload; the error itself goes to the browser console for support, never onto the page.
+ */
 export default class ErrorBoundary extends Component<Props, State> {
   state: State = { error: null };
 
   static getDerivedStateFromError(error: Error): State {
     return { error };
+  }
+
+  componentDidCatch(error: Error) {
+    console.error('Page error', error);
   }
 
   componentDidUpdate(prev: Props) {
@@ -27,13 +34,18 @@ export default class ErrorBoundary extends Component<Props, State> {
       <div className="page">
         <div className="callout c-err">
           <div>
-            <b>This page failed to load. </b>
-            {error.message || String(error)}
+            <b>This page could not be shown. </b>
+            Reload the page to try again. If it keeps happening, go to the Dashboard and contact support.
           </div>
         </div>
-        <a className="btn primary mt14" href="#/dashboard">
-          Go to Dashboard
-        </a>
+        <div className="mt14">
+          <button type="button" className="btn primary" onClick={() => window.location.reload()}>
+            Reload page
+          </button>{' '}
+          <a className="btn" href="#/dashboard">
+            Go to Dashboard
+          </a>
+        </div>
       </div>
     );
   }

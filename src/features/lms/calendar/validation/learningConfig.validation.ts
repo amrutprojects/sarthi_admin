@@ -87,7 +87,7 @@ export const configFormSchema = (row: ApiLearningConfigValue) =>
       /* Every change needs a reason (audited with the change). */
       const reason = v.reason.trim();
       if (!reason) issue(ctx, ['reason'], 'Enter a reason.');
-      else if (reason.length > 500) issue(ctx, ['reason'], 'Must be at most 500 characters');
+      else if (reason.length > 500) issue(ctx, ['reason'], 'The reason must be at most 500 characters. Shorten it.');
 
       if (v.clear) {
         if (row.kind === 'SYLLABUS') issue(ctx, ['clear'], 'A syllabus value can be changed but not emptied.');

@@ -190,7 +190,7 @@ export default function CourseModuleForm({
                 />
                 {courses.error ? (
                   <div className="hint" style={{ color: 'var(--red)' }}>
-                    Could not load the courses ({courses.error.message}).{' '}
+                    Could not load the courses. {courses.error.message}{' '}
                     <button type="button" className="btn xs" onClick={() => void courses.reload()}>Retry</button>
                   </div>
                 ) : null}
@@ -268,7 +268,7 @@ export default function CourseModuleForm({
           ) : prescribed.error ? (
             <div className="callout c-warn mb14">
               <div>
-                The prescribed values could not be loaded ({prescribed.error.message}).{' '}
+                The prescribed values could not be loaded. {prescribed.error.message}{' '}
                 <button type="button" className="btn xs" onClick={() => void prescribed.reload()}>Retry</button>
               </div>
             </div>

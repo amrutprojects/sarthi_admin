@@ -38,7 +38,7 @@ export default function SectionVisibilityBar({
           <span className="vis-bar-label">{LABEL}</span>
           {visibility.error ? (
             <>
-              <span className="vis-bar-err">Could not load whether this section is shown: {visibility.error.fullMessage}</span>
+              <span className="vis-bar-err">Could not load whether this section is shown. {visibility.error.fullMessage}</span>
               <button type="button" className="btn xs" onClick={() => void visibility.reload()}>
                 Retry
               </button>

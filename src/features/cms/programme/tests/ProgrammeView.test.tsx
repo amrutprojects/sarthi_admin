@@ -420,7 +420,7 @@ describe('<ProgrammeView> fact sheet row switches', () => {
 
     await userEvent.click(switchOf('Validity'));
     await userEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Yes, hide' }));
-    await waitFor(() => expect(toasts()).toHaveTextContent('Not permitted: You do not have permission to do this'));
+    await waitFor(() => expect(toasts()).toHaveTextContent('You do not have permission to do this'));
     await waitFor(() => expect(programmeService.get).toHaveBeenCalledTimes(2));
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
     expect(switchOf('Validity')).toBeChecked();
