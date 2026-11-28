@@ -15,6 +15,7 @@ import type {
   LmsTrack,
 } from '../types/lmsLive.types';
 import { fetchedAtLabel } from '../utils/format';
+import { matchesDeliveryMode } from '../../../utils/deliveryMode';
 import { LiveListPage } from '../components/LiveListPage';
 
 /*
@@ -239,6 +240,7 @@ export function LiveSessionsTodayPage() {
 const sessionColumns: Column<LmsSession>[] = [
   { k: 'batchCode', l: 'Batch', render: (s) => <span className="mono">{s.batchCode}</span> },
   { k: 'centreCode', l: 'Centre' },
+  { k: 'deliveryMode', l: 'Mode', render: (s) => mode(s.deliveryMode) },
   { k: 'title', l: 'Session', render: (s) => dash(s.title ?? (s.moduleNo !== null ? `Module ${s.moduleNo}` : null)) },
   { k: 'startsAt', l: 'Starts', exportVal: (s) => s.startsAt ?? '', render: (s) => fetchedAtLabel(s.startsAt) },
   { k: 'trainerCode', l: 'Trainer', render: (s) => dash(s.trainerCode) },
@@ -252,17 +254,21 @@ const sessionColumns: Column<LmsSession>[] = [
   },
 ];
 
-/* Offline or Online Training: the LMS class sessions of that delivery mode (filtered in the Panel; see the note). */
+/*
+ * Offline or Online Training: the LMS class sessions of that delivery mode (filtered in the Panel; see the note). A row
+ * that carries a batch-level HYBRID mode counts as online and offline, so it appears on both screens, marked Hybrid.
+ * Class sessions carry their own mode (OFFLINE or ONLINE), so a hybrid batch's sessions appear on the matching screen.
+ */
 export function LiveSessionsByModePage({ deliveryMode }: { deliveryMode: 'OFFLINE' | 'ONLINE' }) {
   const offline = deliveryMode === 'OFFLINE';
   return (
     <LiveListPage
       title={offline ? 'Offline Training Control' : 'Online Training Control'}
       crumbs={[home, { l: offline ? 'Offline training' : 'Online training' }]}
-      sub={`Class sessions of ${offline ? 'offline' : 'online'} batches as the LMS reports them.`}
+      sub={`${offline ? 'Offline' : 'Online'} class sessions of ${offline ? 'offline' : 'online'} and hybrid batches as the LMS reports them.`}
       queryKey={lmsLiveKeys.read('sessions')}
       queryFn={lmsLiveApi.sessions}
-      rows={(d) => d.filter((s) => (s.deliveryMode ?? '').toUpperCase() === deliveryMode)}
+      rows={(d) => d.filter((s) => matchesDeliveryMode(s.deliveryMode, deliveryMode))}
       columns={sessionColumns}
       search={['batchCode', 'centreCode', 'title']}
       exportName={offline ? 'lms-offline-sessions' : 'lms-online-sessions'}

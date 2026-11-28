@@ -1,4 +1,7 @@
 /* Batch Master, as /api/v1/cms/batches returns and accepts it. */
+import { HYBRID_LABEL } from '../../../../utils/deliveryMode';
+
+/* BLENDED is stored as is; it is the LMS's HYBRID and users see it as "Hybrid" (user decision 28 Nov 2026). */
 
 export const DELIVERY_MODES = ['OFFLINE', 'ONLINE', 'BLENDED'] as const;
 export type DeliveryMode = (typeof DELIVERY_MODES)[number];
@@ -10,7 +13,7 @@ export type BatchStatus = (typeof BATCH_STATUSES)[number];
 export const DELIVERY_MODE_LABELS: Record<DeliveryMode, string> = {
   OFFLINE: 'Offline (classroom)',
   ONLINE: 'Online',
-  BLENDED: 'Blended',
+  BLENDED: HYBRID_LABEL,
 };
 
 export const BATCH_STATUS_LABELS: Record<BatchStatus, string> = {

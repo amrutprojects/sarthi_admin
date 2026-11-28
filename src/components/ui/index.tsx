@@ -8,6 +8,7 @@ import AS from '../../legacy';
 import Icon from './Icon';
 import { goTo } from '../../hooks/useLegacyEvents';
 import type { CandidateStatus, Tone } from '../../types/domain';
+import { HYBRID_LABEL, isHybridMode } from '../../utils/deliveryMode';
 import type { Option } from '../../types/legacy';
 
 export const fmt = (n: number | null | undefined): string => (n == null ? '-' : Number(n).toLocaleString('en-IN'));
@@ -81,7 +82,9 @@ export function Badge({ tone, nodot, children }: { tone?: Tone | string; nodot?:
 export function GenBadge({ status }: { status: string }) {
   return <Badge tone={GEN_TONE[status] || 'grey'}>{titleCase(status)}</Badge>;
 }
+/* A delivery mode. Hybrid (LMS HYBRID, Batch Master BLENDED) has its own look, reusing the violet badge colours. */
 export function ModeTag({ mode }: { mode: string }) {
+  if (isHybridMode(mode)) return <span className="mode-tag b-violet">{HYBRID_LABEL}</span>;
   return mode === 'ONLINE' ? <span className="mode-tag mode-on">ONLINE</span> : <span className="mode-tag mode-off">OFFLINE</span>;
 }
 export function LivePill({ children = 'LIVE' }: { children?: ReactNode }) {

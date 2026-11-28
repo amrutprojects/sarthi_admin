@@ -323,6 +323,36 @@ describe('on: live from the LMS', () => {
     expect(screen.queryByText('LMS-ON-1')).not.toBeInTheDocument();
   });
 
+  it.each([
+    ['Offline', OfflinePage, 'LMS-OFF-1', 'LMS-ON-1'],
+    ['Online', OnlinePage, 'LMS-ON-1', 'LMS-OFF-1'],
+  ] as const)('%s also shows batch-level HYBRID rows, marked Hybrid; session rows keep their own mode', async (_n, Page, own, other) => {
+    vi.spyOn(lmsLiveApi, 'state').mockResolvedValue(ON);
+    vi.spyOn(lmsLiveApi, 'sessions').mockResolvedValue(
+      live(
+        [SESSION('OFFLINE', 'LMS-OFF-1'), SESSION('ONLINE', 'LMS-ON-1'), SESSION('HYBRID', 'LMS-HY-1'), SESSION('BLENDED', 'LMS-BL-1')],
+        4,
+      ),
+    );
+    renderWithProviders(<Page />);
+    expect(await screen.findByText(own)).toBeInTheDocument();
+    expect(screen.queryByText(other)).not.toBeInTheDocument();
+    for (const code of ['LMS-HY-1', 'LMS-BL-1']) {
+      const row = screen.getByText(code).closest('tr');
+      expect(row).not.toBeNull();
+      expect(within(row as HTMLElement).getByText('Hybrid')).toHaveClass('mode-tag', 'b-violet');
+    }
+  });
+
+  it('Batches: a HYBRID batch is shown as Hybrid, not Offline', async () => {
+    vi.spyOn(lmsLiveApi, 'state').mockResolvedValue(ON);
+    vi.spyOn(lmsLiveApi, 'batches').mockResolvedValue(live([{ ...BATCH, code: 'LMS-B-HY', deliveryMode: 'HYBRID' }], 1));
+    renderWithProviders(<BatchesPage />);
+    const row = (await screen.findByText('LMS-B-HY')).closest('tr') as HTMLElement;
+    expect(within(row).getByText('Hybrid')).toBeInTheDocument();
+    expect(within(row).queryByText('OFFLINE')).not.toBeInTheDocument();
+  });
+
   it('LMS unreachable: a clear error state with a retry, never local data', async () => {
     vi.spyOn(lmsLiveApi, 'state').mockResolvedValue(ON);
     vi.spyOn(lmsLiveApi, 'batches')
