@@ -7,9 +7,19 @@ import { useApplications, useBatch, useBatchOptions, useIppDistricts } from '../
 import { useDecisions } from '../hooks/useDecisions';
 import { useDebouncedSearch, useExistingPage, useListParams } from '../hooks/useListParams';
 import { useRowSelection } from '../hooks/useRowSelection';
-import { STAGE_LABEL, approveOneQuestion, batchDecisionStages, stageAfterApproval, stageAfterRejection } from '../labels';
+import {
+  BATCH_STATUS_LABEL,
+  PAST_LABEL,
+  STAGE_LABEL,
+  approveOneQuestion,
+  batchDecisionStages,
+  stageAfterApproval,
+  stageAfterRejection,
+} from '../labels';
 import {
   APPLICATION_VIEWS,
+  BATCH_STATUSES,
+  PAST_LEVELS,
   STAGES,
   type ApplicationRow,
   type ApplicationSort,
@@ -65,6 +75,11 @@ export default function ApplicationsPanel({ summary, batch, defaultView }: Props
   const view: ApplicationView = decides ? (oneOf('view', APPLICATION_VIEWS) ?? defaultView) : 'ALL';
   const search = text('q');
   const stage = oneOf('stage', STAGES);
+  /* Past a level (the dashboard's approval pipeline): a choice of the Stage filter, as a stage is. */
+  const past = stage ? undefined : oneOf('past', PAST_LEVELS);
+  const batchStatus = batch ? undefined : oneOf('batchStatus', BATCH_STATUSES);
+  /* The course a bar of the dashboard opens; no list of them here, so it shows as a filter to remove. */
+  const course = batch ? '' : text('course');
   const districtId = batch ? '' : id('district');
   const batchId = batch ? batch.id : id('batch');
   const sortBy = oneOf('sort', SORTS);
@@ -78,6 +93,9 @@ export default function ApplicationsPanel({ summary, batch, defaultView }: Props
     view,
     search: search || undefined,
     stage,
+    past,
+    batchStatus,
+    course: course || undefined,
     batchId: batchId || undefined,
     districtId: districtId || undefined,
     sortBy,
@@ -92,7 +110,7 @@ export default function ApplicationsPanel({ summary, batch, defaultView }: Props
   const filteredBatch = useBatch(batch ? '' : batchId);
   const chosenBatch = batch ?? filteredBatch.data;
 
-  const scope = [view, search, stage, districtId, batchId].join('|');
+  const scope = [view, search, stage, past, batchStatus, course, districtId, batchId].join('|');
   const decisions = useDecisions(scope);
   const selection = useRowSelection(scope);
   const [approving, setApproving] = useState<ApplicationRow | null>(null);
@@ -104,7 +122,7 @@ export default function ApplicationsPanel({ summary, batch, defaultView }: Props
   const counts: Partial<Record<ApplicationView, number>> = batch
     ? { TO_DECIDE: batch.toDecide, ALL: batch.students }
     : (summary.views ?? { TO_DECIDE: summary.toDecide, ALL: sum(summary.counts) });
-  const otherFilters = !!search || !!stage;
+  const otherFilters = !!search || !!stage || !!past || !!batchStatus || !!course;
   const filtered = otherFilters || !!districtId || (!batch && !!batchId);
 
   const label = (s: ReturnType<typeof stageAfterApproval>) => (s ? STAGE_LABEL[s] : null);
@@ -125,7 +143,7 @@ export default function ApplicationsPanel({ summary, batch, defaultView }: Props
 
   const reset = () => {
     setSearchInput('');
-    update({ q: '', stage: '', district: '', batch: '' });
+    update({ q: '', stage: '', past: '', batchStatus: '', course: '', district: '', batch: '' });
   };
   const batchChoices = [
     { value: '', label: 'All batches' },
@@ -172,17 +190,65 @@ export default function ApplicationsPanel({ summary, batch, defaultView }: Props
         </div>
         <div className="fld">
           <label htmlFor="ipp-stage">Stage</label>
-          <select id="ipp-stage" className="inp" value={stage ?? ''} onChange={(e) => update({ stage: e.target.value })}>
+          <select
+            id="ipp-stage"
+            className="inp"
+            value={stage ?? (past ? `past:${past}` : '')}
+            onChange={(e) => {
+              const v = e.target.value;
+              update(v.startsWith('past:') ? { stage: '', past: v.slice(5) } : { stage: v, past: '' });
+            }}
+          >
             <option value="">All stages</option>
-            {STAGES.map((s) => (
-              <option key={s} value={s}>
-                {STAGE_LABEL[s]}
-              </option>
-            ))}
+            <optgroup label="Where it is now">
+              {STAGES.map((s) => (
+                <option key={s} value={s}>
+                  {STAGE_LABEL[s]}
+                </option>
+              ))}
+            </optgroup>
+            <optgroup label="Approved by a level, wherever it is now">
+              {PAST_LEVELS.map((l) => (
+                <option key={l} value={`past:${l}`}>
+                  {PAST_LABEL[l]}
+                </option>
+              ))}
+            </optgroup>
           </select>
         </div>
         {batch ? null : (
           <>
+            <div className="fld">
+              <label htmlFor="ipp-batch-status">Batch status</label>
+              <select
+                id="ipp-batch-status"
+                className="inp"
+                value={batchStatus ?? ''}
+                onChange={(e) => update({ batchStatus: e.target.value })}
+              >
+                <option value="">Any batch status</option>
+                {BATCH_STATUSES.map((s) => (
+                  <option key={s} value={s}>
+                    {BATCH_STATUS_LABEL[s]}
+                  </option>
+                ))}
+              </select>
+            </div>
+            {course ? (
+              <div className="fld">
+                <label htmlFor="ipp-course">Course</label>
+                <button
+                  id="ipp-course"
+                  type="button"
+                  className="chip on"
+                  title="Remove this filter"
+                  aria-label={`Course: ${course}. Remove this filter`}
+                  onClick={() => update({ course: '' })}
+                >
+                  {course} <span aria-hidden="true">×</span>
+                </button>
+              </div>
+            ) : null}
             <div className="fld">
               <label htmlFor="ipp-district">District</label>
               <select

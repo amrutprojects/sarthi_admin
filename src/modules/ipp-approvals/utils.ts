@@ -1,11 +1,20 @@
 import { useEffect } from 'react';
 import { ApiError } from '../../services/api-client';
+import type { BatchStatus, PastLevel, Stage } from './types/ippApprovals.types';
 
 export const DASHBOARD_PATH = '/ipp-approvals/dashboard';
 export const APPLICATIONS_PATH = '/ipp-approvals';
 export const BATCHES_PATH = '/ipp-approvals/batches';
 export const applicationPath = (id: string) => `/ipp-approvals/applications/${id}`;
 export const batchPath = (id: string) => `${BATCHES_PATH}/${id}`;
+
+/* The applications a figure of the dashboard counts: every one the user sees (the All list), filtered. */
+export function applicationsPath(filters: { stage?: Stage; past?: PastLevel; batchStatus?: BatchStatus; course?: string } = {}): string {
+  const query = new URLSearchParams({ view: 'ALL' });
+  for (const [key, value] of Object.entries(filters)) if (value) query.set(key, value);
+  return `${APPLICATIONS_PATH}?${query.toString()}`;
+}
+export const batchesPath = (status?: BatchStatus): string => (status ? `${BATCHES_PATH}?status=${status}` : BATCHES_PATH);
 
 /* Handed to the application's page by a list: the rows around it (Previous / Next) and the list to go back to. */
 export interface ListState {

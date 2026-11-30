@@ -1,3 +1,5 @@
+import type { ReactNode } from 'react';
+import { Link } from 'react-router-dom';
 import { fmt } from '../../../components/ui';
 
 /*
@@ -6,9 +8,42 @@ import { fmt } from '../../../components/ui';
  * written next to its mark and in its row's title (hover), so nothing is told by colour alone.
  */
 
+/* to: the list the row opens (the whole row is the link); hint: what it opens, read out and on hover. */
 export interface BarRow {
   label: string;
   value: number;
+  to?: string;
+  hint?: string;
+}
+
+/* A row of a chart: a link to its list when it has one. */
+function Row({
+  to,
+  hint,
+  text,
+  className,
+  children,
+}: {
+  to?: string;
+  hint?: string;
+  text: string;
+  className: string;
+  children: ReactNode;
+}) {
+  if (!to)
+    return (
+      <div className={className} role="listitem" title={text}>
+        {children}
+      </div>
+    );
+  return (
+    <div role="listitem">
+      <Link to={to} className={className + ' link'} title={hint ? `${text}. ${hint}` : text}>
+        {children}
+        {hint ? <span className="tw-sr-only">{hint}</span> : null}
+      </Link>
+    </div>
+  );
 }
 
 const widthOf = (value: number, max: number) => (max > 0 && value > 0 ? `${Math.max(1.5, (value / max) * 100)}%` : '0%');
@@ -19,13 +54,13 @@ export function HBars({ rows, label }: { rows: BarRow[]; label: string }) {
   return (
     <div className="dchart-bars" role="list" aria-label={label}>
       {rows.map((r) => (
-        <div className="dchart-row" role="listitem" key={r.label} title={`${r.label}: ${fmt(r.value)}`}>
+        <Row key={r.label} to={r.to} hint={r.hint} text={`${r.label}: ${fmt(r.value)}`} className="dchart-row">
           <span className="dchart-label">{r.label}</span>
           <span className="dchart-track">
             <i className="dchart-bar s0 thick" style={{ width: widthOf(r.value, max) }} />
             <b className="dchart-value">{fmt(r.value)}</b>
           </span>
-        </div>
+        </Row>
       ))}
     </div>
   );
@@ -34,6 +69,8 @@ export function HBars({ rows, label }: { rows: BarRow[]; label: string }) {
 export interface PairRow {
   label: string;
   values: [number, number];
+  to?: string;
+  hint?: string;
 }
 
 /*
@@ -62,9 +99,9 @@ export function PairBars({ rows, series, label }: { rows: PairRow[]; series: [Se
         {rows.map((r) => {
           const text = `${r.label}: ${series[0].name} ${fmt(r.values[0])}, ${series[1].name} ${fmt(r.values[1])}`;
           return (
-            <div className="dchart-row" role="listitem" key={r.label} title={text} aria-label={text}>
+            <Row key={r.label} to={r.to} hint={r.hint} text={text} className="dchart-row">
               <span className="dchart-label">{r.label}</span>
-              <span className="dchart-pair">
+              <span className="dchart-pair" aria-hidden="true">
                 {series.map((s, i) => (
                   <span className="dchart-track" key={s.name}>
                     <i className={'dchart-bar ' + s.tone} style={{ width: widthOf(r.values[i], max) }} />
@@ -72,7 +109,8 @@ export function PairBars({ rows, series, label }: { rows: PairRow[]; series: [Se
                   </span>
                 ))}
               </span>
-            </div>
+              <span className="tw-sr-only">{text}</span>
+            </Row>
           );
         })}
       </div>
@@ -170,13 +208,13 @@ export function MeterList({ rows, label }: { rows: BarRow[]; label: string }) {
   return (
     <div className="dchart-bars" role="list" aria-label={label}>
       {rows.map((r) => (
-        <div className="dchart-row stacked" role="listitem" key={r.label} title={`${r.label}: ${fmt(r.value)}`}>
+        <Row key={r.label} to={r.to} hint={r.hint} text={`${r.label}: ${fmt(r.value)}`} className="dchart-row stacked">
           <span className="dchart-label">{r.label}</span>
           <b className="dchart-figure">{fmt(r.value)}</b>
           <span className="dchart-track wide">
             <i className="dchart-bar s0" style={{ width: widthOf(r.value, total) }} />
           </span>
-        </div>
+        </Row>
       ))}
     </div>
   );

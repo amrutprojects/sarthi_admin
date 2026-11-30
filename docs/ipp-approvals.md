@@ -37,6 +37,15 @@ Office approval is off. API: sarthi-api `docs/ipp-approvals.md` (`/api/v1/ipp-ap
 - The dashboards count the ongoing batches as IPP sends them: its Auditor starts a batch once every student is final approved,
   then ends it (Batches tile: "N ongoing · N ended"; COEP: Batches ongoing; Candidates in training = final approved in an
   ongoing batch).
+- Every figure and bar SARTHI records opens its list: Applications and the pipeline bars the applications (All, filtered by
+  `stage`, or `past=AUDITOR|DIVISION|COEP` for "approved by a level, wherever it is now"), Batches the batches (Batches ongoing:
+  `?status=ONGOING`), Candidates in training and Pending the final approved of ongoing batches (`batchStatus=ONGOING`), a course
+  its enrolled (`course=…`). What SARTHI does not record (attendance, assessments, certification, placement) opens nothing.
+  When the user sees only part of a figure (a Head Officer sees a form once it reaches the final level), the tile says
+  "N you see" and the hover says so (`GET /dashboard` → `open`).
+- Applications: the Stage filter also offers "approved by a level" (`past`), with a Batch status filter, and a course filter
+  (from the dashboard) shown as a chip to remove. Batches: a Batch status column (Not started / Ongoing since … / Ended on …)
+  and filter.
 - A rejection concerns one application and needs a reason of 3–500 characters.
 - A 409 (the application has moved on) shows the API's message, and every query of the module is read again, as after each write.
 - Filters, sorting and the page are in the URL. Documents are streamed from IPP through the API and shown through an object URL of the document's

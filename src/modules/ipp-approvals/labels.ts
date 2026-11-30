@@ -1,6 +1,6 @@
 import { titleCase } from '../../components/ui';
 import type { Tone } from '../../types/domain';
-import type { ApprovalEvent, Stage } from './types/ippApprovals.types';
+import type { ApprovalEvent, BatchStatus, PastLevel, Stage } from './types/ippApprovals.types';
 
 /* Where an application is (the API's stageLabel), for the places that name a stage without an application: filters, counts. */
 export const STAGE_LABEL: Record<Stage, string> = {
@@ -19,6 +19,15 @@ export const STAGE_TONE: Record<Stage, Tone> = {
   SUPER_ADMIN: 'violet',
   APPROVED: 'green',
 };
+/* The forms past a level now, named as the dashboard's approval pipeline names them. */
+export const PAST_LABEL: Record<PastLevel, string> = {
+  AUDITOR: 'Auditor approved',
+  DIVISION: 'Division approved',
+  COEP: 'COEP approved',
+};
+/* A batch as IPP sends it: the Auditor of IPP starts it and ends it. */
+export const BATCH_STATUS_LABEL: Record<BatchStatus, string> = { NOT_STARTED: 'Not started', ONGOING: 'Ongoing', ENDED: 'Ended' };
+export const BATCH_STATUS_TONE: Record<BatchStatus, Tone> = { NOT_STARTED: 'grey', ONGOING: 'green', ENDED: 'blue' };
 /* Short names for the history ("Divisional Officer → COEP"). */
 export const STAGE_NAME: Record<Stage, string> = {
   AUDITOR: 'IPP Auditor',

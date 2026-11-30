@@ -42,9 +42,9 @@ function renderAt() {
     { route: '/ipp-approvals/dashboard' },
   );
 }
-/* A figure of the dashboard (not the tab of the same name). */
+/* A figure of the lists under the charts (not the tab, or the dashboard's figure, of the same name). */
 const figure = (label: string) => {
-  const found = screen.getAllByRole('link', { name: new RegExp(`^${label}`) }).filter((l) => l.classList.contains('kpi'));
+  const found = screen.getAllByRole('link', { name: new RegExp(`^${label}`) }).filter((l) => l.classList.contains('mini'));
   expect(found).toHaveLength(1);
   return found[0];
 };
@@ -158,14 +158,24 @@ describe('IPP dashboard', () => {
   });
 });
 
-/* A figure of the dashboard's own row (Applications, Certified, ...): its value. */
-const tile = (label: string) =>
-  [...document.querySelectorAll('.dash-kpis .kpi')].find((k) => k.querySelector('.kpi-t')?.textContent === label)?.querySelector('.kpi-v')
-    ?.textContent;
+/* A figure of the dashboard's own row (Applications, Certified, ...): the tile, and its value. */
+const tileOf = (label: string) =>
+  [...document.querySelectorAll('.dash-kpis .kpi')].find((k) => k.querySelector('.kpi-t')?.textContent === label) as
+    | HTMLElement
+    | undefined;
+const tile = (label: string) => tileOf(label)?.querySelector('.kpi-v')?.textContent;
+/* Where a tile leads; null = it opens nothing (not recorded in SARTHI). */
+const tileHref = (label: string) => (tileOf(label)?.tagName === 'A' ? tileOf(label)!.getAttribute('href') : null);
+/* The rows of a chart, as their hover says them (a row that opens its list: before what it opens). */
 const rowsOf = (chart: string) =>
   within(screen.getByRole('list', { name: chart }))
     .getAllByRole('listitem')
-    .map((r) => r.getAttribute('title'));
+    .map((r) => (r.querySelector('a') ?? r).getAttribute('title')?.split('. ')[0]);
+/* Where each row of a chart leads (null = nowhere). */
+const rowLinks = (chart: string) =>
+  within(screen.getByRole('list', { name: chart }))
+    .getAllByRole('listitem')
+    .map((r) => r.querySelector('a')?.getAttribute('href') ?? null);
 
 describe('IPP dashboard - the dashboard of each level', () => {
   it('a Divisional Officer: the figures of their districts, the pipeline and certified vs placed by district', async () => {
@@ -189,6 +199,20 @@ describe('IPP dashboard - the dashboard of each level', () => {
     ]);
     expect(screen.getByRole('heading', { name: 'District-wise: certified vs placed' })).toBeInTheDocument();
     expect(rowsOf('District-wise: certified vs placed')).toEqual(['Pune: Certified 0, Placed 0', 'Satara: Certified 0, Placed 0']);
+    expect(tileHref('Applications')).toBe('/ipp-approvals?view=ALL');
+    expect(tileHref('Approved')).toBe('/ipp-approvals?view=ALL&stage=APPROVED');
+    expect(tileHref('Batches')).toBe('/ipp-approvals/batches');
+    for (const notRecorded of ['Avg. attendance', 'Certified', 'Placed'])
+      expect([notRecorded, tileHref(notRecorded)]).toEqual([notRecorded, null]);
+    expect(rowLinks('Approval pipeline')).toEqual([
+      '/ipp-approvals?view=ALL',
+      '/ipp-approvals?view=ALL&past=AUDITOR',
+      '/ipp-approvals?view=ALL&past=DIVISION',
+      '/ipp-approvals?view=ALL&past=COEP',
+      '/ipp-approvals?view=ALL&stage=APPROVED',
+    ]);
+    /* Certified and placed are not recorded: those rows open nothing. */
+    expect(rowLinks('District-wise: certified vs placed')).toEqual([null, null]);
     expect(screen.getByRole('meter', { name: '0% placed, target 80%' })).toBeInTheDocument();
     expect(screen.getByText('0 placed of 0 certified')).toBeInTheDocument();
     expect(screen.getByText('Below target')).toBeInTheDocument();
@@ -212,6 +236,68 @@ describe('IPP dashboard - the dashboard of each level', () => {
     ]);
     expect(screen.getByRole('img', { name: 'Attendance by month: Month 1 0%, Month 2 0%, Month 3 0%' })).toBeInTheDocument();
     expect(rowsOf('Certification status')).toEqual(['Certified: 0', 'In final assessment: 0', 'Pending: 12']);
+
+    const inTraining = '/ipp-approvals?view=ALL&stage=APPROVED&batchStatus=ONGOING';
+    expect(tileHref('Batches ongoing')).toBe('/ipp-approvals/batches?status=ONGOING');
+    expect(tileHref('Candidates in training')).toBe(inTraining);
+    expect(tileHref('Pending')).toBe(inTraining);
+    for (const notRecorded of ['Assessments done', 'Avg. score', 'Certified'])
+      expect([notRecorded, tileHref(notRecorded)]).toEqual([notRecorded, null]);
+    expect(rowLinks('Course-wise: enrolled vs certified')).toEqual([
+      '/ipp-approvals?view=ALL&stage=APPROVED&course=Cyber+Security',
+      '/ipp-approvals?view=ALL&stage=APPROVED&course=Software+Testing',
+    ]);
+    expect(rowLinks('Certification status')).toEqual([null, null, inTraining]);
+  });
+
+  it('a figure and a bar open their list', async () => {
+    renderAt();
+    await screen.findByRole('heading', { name: 'Divisional Officer Dashboard' });
+    await waitFor(() => expect(tile('Applications')).toBe('40'));
+    await userEvent.click(tileOf('Approved')!);
+    expect(screen.getByTestId('where')).toHaveTextContent('/ipp-approvals?view=ALL&stage=APPROVED');
+  });
+
+  it('a bar of the pipeline opens the forms past that level', async () => {
+    renderAt();
+    await screen.findByRole('heading', { name: 'Divisional Officer Dashboard' });
+    await userEvent.click(await screen.findByRole('link', { name: /^Division approved/ }));
+    expect(screen.getByTestId('where')).toHaveTextContent('/ipp-approvals?view=ALL&past=DIVISION');
+  });
+
+  it('says how many of a figure the user may open when the list holds only part of it (a Head Officer)', async () => {
+    granted = new Set(['decideIppHeadOffice']);
+    api.dashboard.mockResolvedValue({
+      ...FIGURES,
+      districts: null,
+      open: {
+        received: 22,
+        auditorApproved: 22,
+        divisionApproved: 22,
+        coepApproved: 22,
+        finalApproved: 20,
+        inTraining: 12,
+        batches: 4,
+        ongoing: 2,
+        ended: 1,
+      },
+    });
+    renderAt();
+    await screen.findByRole('heading', { name: 'Head Office Dashboard' });
+    await waitFor(() => expect(tile('Applications')).toBe('40'));
+    expect(tileOf('Applications')).toHaveTextContent('Received from IPP · 22 you see');
+    expect(tileOf('Applications')).toHaveAttribute(
+      'title',
+      'Open every application: you see 22 of these 40, the ones that have reached your level',
+    );
+    expect(tileOf('Batches')).toHaveTextContent('2 ongoing · 1 ended · 4 you see');
+    /* All of the final approved: nothing to say. */
+    expect(tileOf('Approved')).not.toHaveTextContent('you see');
+    expect(tileOf('Approved')).toHaveAttribute('title', 'Open the final approved applications');
+    expect(screen.getByRole('link', { name: /^Auditor approved/ })).toHaveAttribute(
+      'title',
+      'Auditor approved: 38. Open the forms the Auditor approved: you see 22 of these 38, the ones that have reached your level',
+    );
   });
 
   it('the COEP without courses yet', async () => {

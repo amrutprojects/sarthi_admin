@@ -1,16 +1,33 @@
 import { Link } from 'react-router-dom';
 import { fmtDateTime } from '../../../components/feedback/apiFeedback';
 import ServerTable, { type ServerColumn, type ServerSort } from '../../../components/tables/ServerTable';
-import { PageHead, fmt } from '../../../components/ui';
+import { Badge, PageHead, fmt } from '../../../components/ui';
 import { ApprovalNav, ForWhom, LoadProblem, Loading, StageCounts, Wrap } from '../components/common';
 import { useIppCrumbs } from '../hooks/useIppCrumbs';
 import { useApprovalSummary, useBatches, useIppDistricts } from '../hooks/useIppApprovals';
 import { useDebouncedSearch, useExistingPage, useListParams } from '../hooks/useListParams';
-import type { BatchRow, BatchSort } from '../types/ippApprovals.types';
+import { BATCH_STATUS_LABEL, BATCH_STATUS_TONE } from '../labels';
+import { BATCH_STATUSES, type BatchRow, type BatchSort } from '../types/ippApprovals.types';
 import { batchPath, useTitle } from '../utils';
 
 const PAGE_SIZE = 25;
 const SORTS: readonly BatchSort[] = ['receivedAt', 'name'];
+
+/* As IPP sends it: not started, ongoing since …, ended on …; "—" from an older API. */
+export function BatchStatusCell({ batch }: { batch: BatchRow }) {
+  if (!batch.status) return <>—</>;
+  const when = batch.status === 'ONGOING' ? batch.startedAt : batch.status === 'ENDED' ? batch.endedAt : null;
+  return (
+    <>
+      <Badge tone={BATCH_STATUS_TONE[batch.status]}>{BATCH_STATUS_LABEL[batch.status]}</Badge>
+      {when ? (
+        <div className="muted fs12">
+          {batch.status === 'ONGOING' ? 'Since' : 'On'} {fmtDateTime(when)}
+        </div>
+      ) : null}
+    </>
+  );
+}
 
 const COLUMNS: ServerColumn<BatchRow>[] = [
   {
@@ -29,6 +46,7 @@ const COLUMNS: ServerColumn<BatchRow>[] = [
   { key: 'district', label: 'District', render: (b) => b.district.name },
   { key: 'centre', label: 'Centre', render: (b) => <Wrap min={88}>{b.centre.name}</Wrap> },
   { key: 'students', label: 'Students', render: (b) => fmt(b.students) },
+  { key: 'status', label: 'Batch status', render: (b) => <BatchStatusCell batch={b} /> },
   {
     key: 'stages',
     label: 'Where they are now',
@@ -58,6 +76,7 @@ export default function BatchesPage() {
   const { text, id, oneOf, page, update } = useListParams();
   const search = text('q');
   const districtId = id('district');
+  const status = oneOf('status', BATCH_STATUSES);
   const sortBy = oneOf('sort', SORTS);
   const sortOrder = oneOf('dir', ['ASC', 'DESC'] as const) ?? 'ASC';
   const sort: ServerSort | undefined = sortBy ? { sortBy, sortOrder } : undefined;
@@ -72,6 +91,7 @@ export default function BatchesPage() {
     page,
     limit: PAGE_SIZE,
     search: search || undefined,
+    status,
     districtId: districtId || undefined,
     sortBy,
     sortOrder: sortBy ? sortOrder : undefined,
@@ -110,13 +130,24 @@ export default function BatchesPage() {
             {districtId && !districts.some((d) => d.id === districtId) ? <option value={districtId}>Selected district</option> : null}
           </select>
         </div>
+        <div className="fld">
+          <label htmlFor="ipp-batch-status">Batch status</label>
+          <select id="ipp-batch-status" className="inp" value={status ?? ''} onChange={(e) => update({ status: e.target.value })}>
+            <option value="">Any batch status</option>
+            {BATCH_STATUSES.map((s) => (
+              <option key={s} value={s}>
+                {BATCH_STATUS_LABEL[s]}
+              </option>
+            ))}
+          </select>
+        </div>
         <div className="fb-actions">
           <button
             type="button"
             className="btn"
             onClick={() => {
               setSearchInput('');
-              update({ q: '', district: '' });
+              update({ q: '', district: '', status: '' });
             }}
           >
             Reset
@@ -144,7 +175,9 @@ export default function BatchesPage() {
             sort={sort}
             onSort={(s) => update({ sort: s.sortBy, dir: s.sortOrder })}
             fetching={list.isFetching}
-            emptyText={search || districtId ? 'No batches match these filters.' : 'No batches yet. They appear here when IPP sends one.'}
+            emptyText={
+              search || districtId || status ? 'No batches match these filters.' : 'No batches yet. They appear here when IPP sends one.'
+            }
           />
         </div>
       )}
