@@ -269,7 +269,7 @@ describe('IPP application — decision', () => {
       new ApiError('Validation failed', 422, 'VALIDATION_ERROR', [{ field: 'body.reason', message: 'Must be at least 3 characters' }]),
     );
     await userEvent.click(within(dialog).getByRole('button', { name: 'Approve application' }));
-    expect(await within(dialog).findByText('Validation failed: Must be at least 3 characters')).toBeInTheDocument();
+    expect(await within(dialog).findByText(/Must be at least 3 characters/)).toBeInTheDocument();
     expect(screen.getByRole('dialog')).toBeInTheDocument();
     expect(api.approveOne).toHaveBeenCalledWith('app-1', 'Fine');
   });

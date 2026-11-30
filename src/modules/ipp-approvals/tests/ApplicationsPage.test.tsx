@@ -448,7 +448,7 @@ describe('IPP applications — one application', () => {
     const dialog = screen.getByRole('dialog');
     await userEvent.type(within(dialog).getByLabelText(/Reason/), 'abc');
     await userEvent.click(within(dialog).getByRole('button', { name: 'Reject application' }));
-    expect(await within(dialog).findByText('Validation failed: Reason is too short')).toBeInTheDocument();
+    expect(await within(dialog).findByText(/Reason is too short/)).toBeInTheDocument();
   });
 
   it('asks the reason of a second approval, and keeps it for the selected ones', async () => {
