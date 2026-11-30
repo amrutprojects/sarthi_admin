@@ -4,7 +4,7 @@ import MasterField, { fieldAria } from '../../../cms/components/MasterField';
 import MasterFormActions from '../../../cms/components/MasterFormActions';
 import { ConfirmModal, toastError, useApiData } from '../../../cms/shared';
 import { codeKeystroke, isValid, serverFieldErrors, type FieldErrors } from '../../../cms/validation';
-import MultiSelectList, { type MultiSelectOption } from '../../components/MultiSelectList';
+import MultiSelectList, { type MultiSelectOption } from '../../../../components/ui/MultiSelectList';
 import { lmsOptions } from '../../options';
 import { LMS_ENTITY_FIELDS, type EnabledCentre, type EnabledTrack, type LmsEntityField, type LmsEntityFormOptions } from '../types/entity.types';
 import {
@@ -114,7 +114,7 @@ export default function LmsEntityForm({
         <form id={FORM_ID} onSubmit={submit} noValidate>
           <h3 className="fs13" style={{ margin: '0 0 10px' }}>Identity</h3>
           <div className="grid g2">
-            <MasterField id="le-name" label="Entity Name" required error={show('name')} hint="Display name of the learning environment, for example AMRUT KALASH. 3 to 120 characters.">
+            <MasterField id="le-name" label="Entity Name" required error={show('name')} hint="Display name of the learning environment, for example SARTHI. 3 to 120 characters.">
               <input
                 className="inp"
                 {...fieldAria('le-name', show('name'))}

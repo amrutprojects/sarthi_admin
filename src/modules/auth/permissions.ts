@@ -27,6 +27,8 @@ const MENU_KEYS = [
   'atrisk',
   'imports',
   'registrations',
+  'ipp-approvals',
+  'ipp-officers',
   'districts',
   'map',
   'centres',
@@ -102,9 +104,10 @@ const MENU_KEYS = [
 ];
 /*
  * Sidebar entries that gather other menus on one page: Home Page Management, whose tabs are the twelve home page
- * menus (constants/navigation.ts: HOME_PAGE_TABS). Such an entry has no permission codes or Menu Visibility row
- * of its own; it opens when any of its menus opens (canOpen below), and each tab and each menu's own pages still
- * check their own menu.
+ * menus (constants/navigation.ts: HOME_PAGE_TABS), and the IPP Approvals Dashboard, the counts of the Applications
+ * lists. Such an entry has no permission codes or Menu Visibility row of its own; it opens when any of its menus
+ * opens (canOpen below, the IPP officers' workspace included), and each tab and each menu's own pages still check
+ * their own menu.
  */
 export const MENU_GROUPS: Readonly<Record<string, readonly string[]>> = {
   'cms-home-page': [
@@ -122,6 +125,7 @@ export const MENU_GROUPS: Readonly<Record<string, readonly string[]>> = {
     'cms-schemes',
     'cms-about',
   ],
+  'ipp-dashboard': ['ipp-approvals'],
 };
 
 export const SCREEN_ACCESS: Record<string, string[]> = {
@@ -135,9 +139,9 @@ export const SCREEN_ACCESS: Record<string, string[]> = {
   'document-types': ['document-types.view'],
   education: ['education.view'],
   'blood-groups': ['blood-groups.view'],
-  /* M3 Attendance reports (amrut-kalash-api ATTENDANCE_REPORT_PERMISSIONS): Attendance, Reports & MIS or LMS Integration. */
+  /* M3 Attendance reports (sarthi-api ATTENDANCE_REPORT_PERMISSIONS): Attendance, Reports & MIS or LMS Integration. */
   'attendance-reports': ['attendance.view', 'reports.view', 'lms.view'],
-  /* Entity-owned LMS tracks and districts (amrut-kalash-api LMS_READ_PERMISSIONS tracks / districts): as Training Centres. */
+  /* Entity-owned LMS tracks and districts (sarthi-api LMS_READ_PERMISSIONS tracks / districts): as Training Centres. */
   'lms-live-tracks': ['centres.view', 'lms.view'],
   'lms-live-districts': ['centres.view', 'lms.view'],
   /* The LMS curriculum (amrut-kalash-api LMS_READ_PERMISSIONS curriculum): as the Course, Module and Track Variant masters. */
@@ -353,13 +357,21 @@ export const ACTION_ACCESS = {
   createLmsTrackVariant: ['lms-track-variants.create'],
   updateLmsTrackVariant: ['lms-track-variants.update'],
   deleteLmsTrackVariant: ['lms-track-variants.delete'],
-  /* M1 (amrut-kalash-api lms-sync and api-keys routes): the sync follows the student register's codes, API keys the LMS Integration menu. */
+  /* M1 (sarthi-api lms-sync and api-keys routes): the sync follows the student register's codes, API keys the LMS Integration menu. */
   viewLmsSync: ['imports.view', 'candidates.view'],
   pushLmsSync: ['imports.update'],
   viewLmsApiKeys: ['lms.view'],
   createLmsApiKey: ['lms.create'],
   rotateLmsApiKey: ['lms.update'],
   revokeLmsApiKey: ['lms.delete'],
+  /*
+   * IPP approvals: the stage a role decides at. Whether one application can be decided comes from the API with the
+   * application (canDecide): the Super Admin holds every code and decides only while Head Office approval is off.
+   */
+  decideIppDivision: ['ipp-approvals.division-officer'],
+  decideIppCoep: ['ipp-approvals.coep'],
+  decideIppHeadOffice: ['ipp-approvals.head-office'],
+  updateIppOfficers: ['ipp-officers.update'],
   /* M3 Attendance reports: CSV export of the table on screen. */
   exportAttendanceReports: ['reports.export'],
 } satisfies Record<string, string[]>;
@@ -398,7 +410,22 @@ export const WEBSITE_MENUS: readonly string[] = [
   'cms-districts',
   'cms-talukas',
 ];
-export type Portal = 'admin' | 'website';
+
+/*
+ * IPP officer accounts (backend roles DIVISIONAL_OFFICER, COEP, HEAD_OFFICER; GET /auth/me → portal 'ipp') work in
+ * IPP Approvals only (its Dashboard, which opens with Applications, and Applications): not the programme Dashboard,
+ * no Outcomes, no links to the public site. The backend confines
+ * those roles to the same menu (sarthi-api RbacService rule 8).
+ */
+export const IPP_OFFICER_MENUS: readonly string[] = ['ipp-approvals'];
+export type Portal = 'admin' | 'website' | 'ipp';
+
+/* The menus a workspace is limited to; null = the full panel. */
+const PORTAL_MENUS: Readonly<Record<Portal, readonly string[] | null>> = {
+  admin: null,
+  website: WEBSITE_MENUS,
+  ipp: IPP_OFFICER_MENUS,
+};
 
 export function hasAny(permissions: Set<string>, required: readonly string[] | undefined): boolean {
   if (!required) return true;
@@ -407,12 +434,14 @@ export function hasAny(permissions: Set<string>, required: readonly string[] | u
 
 /*
  * A menu opens when the user holds its view permission and no Menu Visibility setting hides it. In the website
- * portal nothing outside the CMS menu opens, not even the screens open to every signed-in user. An entry that
+ * portal nothing outside the CMS menu opens, and in the IPP portal nothing outside IPP Approvals' Applications: not
+ * even the screens and links open to every signed-in user (Certificate Verification, the public site). An entry that
  * gathers several menus (MENU_GROUPS) opens when any one of them would, by the same rules.
  */
 export const canOpen = (permissions: Set<string>, navKey: string, hidden?: Set<string>, portal: Portal = 'admin'): boolean => {
   const menus = MENU_GROUPS[navKey];
   if (menus) return !hidden?.has(navKey) && menus.some((menu) => canOpen(permissions, menu, hidden, portal));
-  return (portal !== 'website' || WEBSITE_MENUS.includes(navKey)) && !hidden?.has(navKey) && hasAny(permissions, SCREEN_ACCESS[navKey]);
+  const confined = PORTAL_MENUS[portal] ?? null;
+  return (!confined || confined.includes(navKey)) && !hidden?.has(navKey) && hasAny(permissions, SCREEN_ACCESS[navKey]);
 };
 export const canDo = (permissions: Set<string>, action: Action): boolean => hasAny(permissions, ACTION_ACCESS[action]);

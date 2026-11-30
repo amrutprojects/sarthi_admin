@@ -51,7 +51,7 @@ interface LiveListPageProps<R, T> {
 export function LiveListPage<R, T>(p: LiveListPageProps<R, T>) {
   const q = useQuery({ queryKey: p.queryKey, queryFn: p.queryFn, retry: false });
   useEffect(() => {
-    document.title = `${p.title} — AMRUT × SUMAGO Admin`;
+    document.title = `${p.title} — SARTHI Admin`;
   }, [p.title]);
   const total = q.data?.meta?.total;
   const rows = q.data ? p.rows(q.data.data) : [];

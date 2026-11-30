@@ -68,7 +68,14 @@ function apiErrorFrom(status: number, json: Envelope<unknown> | null, fallbackCo
   return new ApiError(userMessage(json?.message, code, status), status, code, json?.error?.details ?? []);
 }
 
-const networkError = () => new ApiError(messageForCode('NETWORK_ERROR', 0), 0, 'NETWORK_ERROR');
+/*
+ * A request that got no HTTP answer the page may read (fetch rejected): the server is down or unreachable, an error page
+ * of the proxy in front of it carried no CORS headers, or the browser stopped the request (Brave Shields, an ad blocker,
+ * a privacy extension). The sentence is the catalogue's (error-messages.ts); the login page tells these causes apart
+ * with diagnoseNetworkFailure().
+ */
+export const NETWORK_ERROR_MESSAGE = messageForCode('NETWORK_ERROR', 0);
+const networkError = () => new ApiError(NETWORK_ERROR_MESSAGE, 0, 'NETWORK_ERROR');
 
 let unauthorizedHandler: (() => void) | null = null;
 export const onUnauthorized = (fn: (() => void) | null) => {
@@ -223,3 +230,44 @@ export const newIdempotencyKey = () => (crypto.randomUUID ? crypto.randomUUID() 
  */
 export const needsNewIdempotencyKey = (err: unknown): boolean =>
   err instanceof ApiError && err.status >= 400 && err.status < 500;
+
+export const isNetworkError = (err: unknown): boolean => err instanceof ApiError && err.code === 'NETWORK_ERROR';
+
+export type NetworkFailure = 'offline' | 'blocked' | 'server-error' | 'unreachable';
+
+/*
+ * Why a request got no answer, for a message the user can act on (the login page). Two probes of GET /health, which needs
+ * no session, sent without cookies and without a preflight:
+ * - read with CORS: the API is up and accepts this page's origin, so the browser itself stopped the failed request
+ *   (Brave Shields, an ad blocker or a privacy extension);
+ * - else fetched opaquely (no-cors): something answered, but without CORS headers: an error page of the proxy in front of
+ *   the API (e.g. 502 while it restarts), or an API that does not list this page's origin (FRONTEND_URL);
+ * - else nothing answered: no connection, the server is down, or the browser blocks the whole server.
+ */
+export async function diagnoseNetworkFailure(): Promise<NetworkFailure> {
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) return 'offline';
+  const url = API_BASE_URL + '/health';
+  try {
+    await fetch(url, { credentials: 'omit', cache: 'no-store', headers: { Accept: 'application/json' } });
+    return 'blocked';
+  } catch {
+    /* not readable: try the opaque probe */
+  }
+  try {
+    await fetch(url, { mode: 'no-cors', credentials: 'omit', cache: 'no-store' });
+    return 'server-error';
+  } catch {
+    return 'unreachable';
+  }
+}
+
+export const NETWORK_FAILURE_TEXT: Readonly<Record<NetworkFailure, string>> = {
+  offline: 'You are offline. Check your internet connection and try again.',
+  blocked:
+    'The server is up, but this browser blocked the request. In Brave, click the Shields (lion) icon in the address bar and turn Shields off for ' +
+    'this site; with an ad blocker or privacy extension, allow this site in it. Then sign in again.',
+  'server-error':
+    'The server answered with an error instead of signing you in (it may be restarting). Try again in a minute; if it keeps happening, tell the administrator.',
+  unreachable:
+    'Cannot reach the server. Check your internet connection and try again. If other sites open, a firewall, ad blocker or browser shield may be blocking it.',
+};
