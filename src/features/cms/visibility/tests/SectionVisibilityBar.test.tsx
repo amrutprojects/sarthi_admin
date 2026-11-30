@@ -186,7 +186,7 @@ describe('the "Show on website" bar of Home Page Management', () => {
       const tab = screen.getByRole('tab', { name: `${label} (hidden from the website)` });
       expect(within(tab).getByText('Hidden')).toHaveClass('tab-pill');
       /*
-       * The tab's own content is remounted, so it reloads what the switch changed — except About AMRUT's, whose inline
+       * The tab's own content is remounted, so it reloads what the switch changed — except About SARTHI's, whose inline
        * editors would lose their unsaved edits: it stays mounted and is handed the switch's result instead.
        */
       const keepsDrafts = key === 'about';
@@ -223,8 +223,8 @@ describe('the "Show on website" bar of Home Page Management', () => {
     renderAt('board');
 
     expect(await screen.findByRole('tab', { name: 'Leadership & Governing Board (hidden from the website)' })).toBeInTheDocument();
-    expect(screen.getByRole('tab', { name: 'The AMRUT Ecosystem (hidden from the website)' })).toBeInTheDocument();
-    expect(screen.getByRole('tab', { name: 'AMRUT Schemes' })).toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: 'The SARTHI Ecosystem (hidden from the website)' })).toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: 'SARTHI Schemes' })).toBeInTheDocument();
     expect(screen.getAllByText('Hidden', { selector: '.tab-pill' })).toHaveLength(2);
     /* The strip itself keeps its name. */
     expect(screen.getByRole('tablist', { name: 'Home page sections' })).toBeInTheDocument();
@@ -307,7 +307,7 @@ describe('the "Show on website" bar of Home Page Management', () => {
       expect(within(panel()).queryByRole('switch')).not.toBeInTheDocument();
       expect(within(panel()).getByText('Changing this needs the update permission of this section.')).toBeInTheDocument();
 
-      await userEvent.click(screen.getByRole('tab', { name: 'AMRUT Schemes (hidden from the website)' }));
+      await userEvent.click(screen.getByRole('tab', { name: 'SARTHI Schemes (hidden from the website)' }));
       expect(await within(panel()).findByText('Hidden', { selector: '.badge' })).toBeInTheDocument();
       expect(within(panel()).queryByRole('switch')).not.toBeInTheDocument();
       expect(puts()).toHaveLength(0);
@@ -359,7 +359,7 @@ describe('the "Show on website" bar of Home Page Management', () => {
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     expect(toggle()).toBeChecked();
     expect(within(panel()).getByText('Shown on the website')).toBeInTheDocument();
-    expect(screen.getByRole('tab', { name: 'AMRUT Schemes' })).toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: 'SARTHI Schemes' })).toBeInTheDocument();
     expect(mounts.schemes).toBe(1);
   });
 

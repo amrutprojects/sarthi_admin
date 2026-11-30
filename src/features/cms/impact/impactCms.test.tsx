@@ -58,7 +58,7 @@ const stat = (n: number, extra: Partial<ApiImpactStat> = {}): ApiImpactStat => {
 
 const section = (extra: Partial<ApiImpactSection> = {}): ApiImpactSection => ({
   id: 's1',
-  heading: pair('अमृतचा प्रभाव', "AMRUT's Impact"),
+  heading: pair('अमृतचा प्रभाव', "SARTHI's Impact"),
   showSection: true,
   createdAt: '2026-10-01T10:00:00.000Z',
   updatedAt: '2026-10-02T10:00:00.000Z',
@@ -136,18 +136,18 @@ describe('AMRUT Impact list', () => {
     expect(screen.getByText(/Showing/)).toHaveTextContent('Showing 1-4 of 4 records');
     expect(screen.getByRole('combobox', { name: 'Rows per page' })).toHaveValue('15');
     expect(await screen.findByText('अमृतचा प्रभाव')).toBeInTheDocument();
-    expect(screen.getByText("AMRUT's Impact")).toBeInTheDocument();
+    expect(screen.getByText("SARTHI's Impact")).toBeInTheDocument();
     expect(screen.getByText('Shown')).toBeInTheDocument();
   });
 
-  it('says the figures are typed in by hand, and that Schemes running does not follow AMRUT Schemes Management', async () => {
+  it('says the figures are typed in by hand, and that Schemes running does not follow SARTHI Schemes Management', async () => {
     vi.mocked(impactService.list).mockResolvedValue([stat(1)]);
     renderAt('/cms/home-page?tab=impact');
     await screen.findByText('Schemes running');
     const note = screen.getByText('These figures are entered by hand').closest('.callout') as HTMLElement;
     expect(note).toHaveClass('c-info');
     expect(note).toHaveTextContent('none of them is counted automatically');
-    expect(note).toHaveTextContent('“Schemes running” does not update from AMRUT Schemes Management');
+    expect(note).toHaveTextContent('“Schemes running” does not update from SARTHI Schemes Management');
     expect(note).toHaveTextContent('update it here when schemes are added or removed');
   });
 
@@ -281,7 +281,7 @@ describe('AMRUT Impact list', () => {
     await screen.findByText('Schemes running');
     await userEvent.click(screen.getByRole('button', { name: 'Edit settings' }));
     expect(location()).toHaveTextContent('/cms/impact/settings');
-    expect(await screen.findByLabelText('Heading (English) *')).toHaveValue("AMRUT's Impact");
+    expect(await screen.findByLabelText('Heading (English) *')).toHaveValue("SARTHI's Impact");
   });
 
   it('deletes the card named in the dialog, by id — and Cancel deletes nothing', async () => {
@@ -607,7 +607,7 @@ describe('View Statistic', () => {
     renderAt(`/cms/impact/${stat(2).id}/view`);
     expect(await screen.findByRole('heading', { level: 1, name: /Beneficiaries enrolled/ })).toHaveTextContent('Order 2');
     expect(impactService.get).toHaveBeenCalledWith(stat(2).id);
-    expect(document.querySelector('.crumb')).toHaveTextContent("Dashboard/CMS/Home Page Management/AMRUT's Impact/View");
+    expect(document.querySelector('.crumb')).toHaveTextContent("Dashboard/CMS/Home Page Management/SARTHI's Impact/View");
     expect(kv('Figure')).toHaveTextContent('1,000+');
     expect(kv('Label (Marathi)')).toHaveTextContent('लाभार्थी प्रवेशित');
     expect(kv('Label (English)')).toHaveTextContent('Beneficiaries enrolled');
@@ -641,7 +641,7 @@ describe('View Statistic', () => {
     vi.mocked(impactService.setStatus).mockResolvedValue(stat(1, { isActive: false }));
     renderAt(`/cms/impact/${stat(1).id}/view`);
     await screen.findByText('Statistic details');
-    expect(kv('On the website')).toHaveTextContent("Shown in the AMRUT's Impact section of the home page");
+    expect(kv('On the website')).toHaveTextContent("Shown in the SARTHI's Impact section of the home page");
     await userEvent.click(screen.getByRole('button', { name: 'Deactivate' }));
     await waitFor(() => expect(impactService.setStatus).toHaveBeenCalledWith(stat(1).id, false));
     await waitFor(() => expect(toasts()).toHaveTextContent('Statistic deactivated'));

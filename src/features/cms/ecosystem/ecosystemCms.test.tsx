@@ -51,7 +51,7 @@ const programme = (n: number, extra: Partial<ApiProgramme> = {}): ApiProgramme =
 
 const section = (): ApiEcosystemSection => ({
   id: 's1',
-  heading: pair('अमृत प्रणाली', 'The AMRUT Ecosystem'),
+  heading: pair('अमृत प्रणाली', 'The SARTHI Ecosystem'),
   subtitle: pair('अमृत अंतर्गत विविध विभाग व उपक्रम', 'Departments and initiatives under AMRUT'),
   linkLabel: pair('अधिक जाणून घ्या →', 'Learn more →'),
   showSection: true,
@@ -102,7 +102,7 @@ beforeEach(() => {
   vi.mocked(ecosystemService.getSection).mockResolvedValue(section());
 });
 
-describe('The AMRUT Ecosystem list', () => {
+describe('The SARTHI Ecosystem list', () => {
   it('lists every card in a FAQ-style table — order, both names, icon, status, updated — and the section settings', async () => {
     vi.mocked(ecosystemService.list).mockResolvedValue([
       programme(1),
@@ -273,7 +273,7 @@ describe('The AMRUT Ecosystem list', () => {
     await screen.findByText('Card 1');
     await userEvent.click(screen.getByRole('button', { name: 'Edit settings' }));
     expect(location()).toHaveTextContent('/cms/amrut-ecosystem/settings');
-    expect(await screen.findByLabelText('Heading (English) *')).toHaveValue('The AMRUT Ecosystem');
+    expect(await screen.findByLabelText('Heading (English) *')).toHaveValue('The SARTHI Ecosystem');
   });
 
   it('deletes the card named in the dialog, by id — and Cancel deletes nothing', async () => {
@@ -493,7 +493,7 @@ describe('Section settings', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Save settings' }));
     await waitFor(() =>
       expect(ecosystemService.updateSection).toHaveBeenCalledWith({
-        heading: pair('नवीन शीर्षक', 'The AMRUT Ecosystem'),
+        heading: pair('नवीन शीर्षक', 'The SARTHI Ecosystem'),
         subtitle: section().subtitle,
         linkLabel: section().linkLabel,
         showSection: false,
@@ -522,7 +522,7 @@ describe('View Programme', () => {
     renderAt(`/cms/amrut-ecosystem/${saved.id}/view`);
     expect(await screen.findByRole('heading', { level: 1, name: /Sarthi/ })).toHaveTextContent('Order 2');
     expect(ecosystemService.get).toHaveBeenCalledWith(saved.id);
-    expect(document.querySelector('.crumb')).toHaveTextContent('Dashboard/CMS/Home Page Management/The AMRUT Ecosystem/View');
+    expect(document.querySelector('.crumb')).toHaveTextContent('Dashboard/CMS/Home Page Management/The SARTHI Ecosystem/View');
     expect(kv('Programme name (Marathi)')).toHaveTextContent('सारथी');
     expect(kv('Programme name (English)')).toHaveTextContent('Sarthi');
     expect(kv('Description (Marathi)')).toHaveTextContent('वर्णन 2');
@@ -549,7 +549,7 @@ describe('View Programme', () => {
     expect(kv('Destination')).toHaveTextContent('https://example.gov.in/x (another website ↗)');
     await waitFor(() => expect(kv('Link label (Marathi)')).toHaveTextContent('Section default — अधिक जाणून घ्या →'));
     expect(kv('Link label (English)')).toHaveTextContent('Section default — Learn more →');
-    expect(kv('On the website')).toHaveTextContent('Shown in the अमृत प्रणाली section of the home and About pages');
+    expect(kv('On the website')).toHaveTextContent('Shown in the सारथी प्रणाली section of the home and About pages');
     expect(screen.getByRole('figure', { name: 'English preview' })).toHaveTextContent('Learn more →');
     unmount();
     renderAt(`/cms/amrut-ecosystem/${programme(3).id}/view`);

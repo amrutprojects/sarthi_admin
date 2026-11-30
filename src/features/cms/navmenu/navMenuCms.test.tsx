@@ -16,9 +16,9 @@ const ALL = ['cms-navmenu.view', 'cms-navmenu.update'];
 const CHANGED = '2026-11-17T10:00:00.000Z';
 const ENGLISH = [
   'Home',
-  'About AMRUT',
+  'About SARTHI',
   'Sarthi',
-  'AMRUT Advisory Committee',
+  'SARTHI Advisory Committee',
   'Modules',
   'Eligibility',
   'How to Apply',
@@ -28,7 +28,7 @@ const ENGLISH = [
 ];
 const MARATHI = [
   'मुख्यपृष्ठ',
-  'अमृत विषयी',
+  'सारथी विषयी',
   'सारथी',
   'सारथी सल्लागार समिती',
   'मॉड्यूल्स',
@@ -169,14 +169,14 @@ describe('Navigation Menu tab', () => {
     renderTab();
     await findTable();
 
-    await userEvent.click(switchOf('AMRUT Advisory Committee'));
+    await userEvent.click(switchOf('SARTHI Advisory Committee'));
     const dialog = screen.getByRole('dialog');
-    expect(dialog).toHaveTextContent('Hide "AMRUT Advisory Committee" from the menu?');
+    expect(dialog).toHaveTextContent('Hide "SARTHI Advisory Committee" from the menu?');
     expect(dialog).toHaveTextContent('still opens from other links');
     expect(puts()).toHaveLength(0);
 
     await userEvent.click(within(dialog).getByRole('button', { name: 'Yes, hide' }));
-    await waitFor(() => expect(toasts()).toHaveTextContent('AMRUT Advisory Committee is now hidden from the menu'));
+    await waitFor(() => expect(toasts()).toHaveTextContent('SARTHI Advisory Committee is now hidden from the menu'));
     expect(puts()).toHaveLength(1);
     const [url, init] = puts()[0]!;
     expect(url).toMatch(/\/cms\/nav-menu\/advisory$/);
@@ -185,8 +185,8 @@ describe('Navigation Menu tab', () => {
 
     /* Reloaded: the switch, its text and the count follow the server. */
     await waitFor(() => expect(gets()).toHaveLength(2));
-    expect(switchOf('AMRUT Advisory Committee')).not.toBeChecked();
-    expect(rowOf('AMRUT Advisory Committee')).toHaveTextContent('Hidden');
+    expect(switchOf('SARTHI Advisory Committee')).not.toBeChecked();
+    expect(rowOf('SARTHI Advisory Committee')).toHaveTextContent('Hidden');
     expect(switchOf('Modules')).toBeChecked();
     expect(screen.getByText('9 of 10 shown in the menu')).toBeInTheDocument();
   });
@@ -372,9 +372,9 @@ describe('Navigation Menu tab — item names', () => {
 
     const { mr, en } = inputs(await openEdit('About us'));
     await userEvent.clear(mr);
-    await userEvent.type(mr, 'अमृत विषयी');
+    await userEvent.type(mr, 'सारथी विषयी');
     await userEvent.clear(en);
-    await userEvent.type(en, 'About AMRUT');
+    await userEvent.type(en, 'About SARTHI');
     await userEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Save' }));
     await waitFor(() => expect(puts()).toHaveLength(1));
     expect(labelPuts()).toEqual([{ label: null }]);

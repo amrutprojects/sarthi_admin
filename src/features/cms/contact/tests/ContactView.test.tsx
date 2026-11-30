@@ -89,7 +89,7 @@ describe('<ContactView> tabs', () => {
     expect(tabs).toHaveLength(7);
     [
       'Page information',
-      'AMRUT contact details',
+      'SARTHI contact details',
       'Implementation partner',
       'Helpline & WhatsApp',
       'Division / cluster coordinators',
@@ -126,11 +126,11 @@ describe('<ContactView> tabs', () => {
 
   it('shows the AMRUT card rows on their tab and keeps the tab in the URL', async () => {
     renderAt();
-    await userEvent.click(await screen.findByRole('tab', { name: 'AMRUT contact details' }));
+    await userEvent.click(await screen.findByRole('tab', { name: 'SARTHI contact details' }));
 
-    expect(tab('AMRUT contact details')).toHaveAttribute('aria-selected', 'true');
+    expect(tab('SARTHI contact details')).toHaveAttribute('aria-selected', 'true');
     expect(location()).toHaveTextContent('/cms/contact?tab=amrut');
-    expect(screen.getByRole('heading', { name: /AMRUT contact details/ })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: /SARTHI contact details/ })).toBeInTheDocument();
 
     expect(fields()).toEqual(['Organisation name', 'Address', 'Email', 'Phone', 'Website']);
     expect(bodyRows().map((r) => cellText(r, 0))).toEqual(['1', '2', '3', '4', '5']);
@@ -171,7 +171,7 @@ describe('<ContactView> tabs', () => {
     svc.get.mockResolvedValue(contactPage({ organizations: [PARTNER] }));
     renderAt('/cms/contact?tab=amrut');
 
-    await screen.findByRole('tab', { name: 'AMRUT contact details' });
+    await screen.findByRole('tab', { name: 'SARTHI contact details' });
     expect(screen.getByText('This card is not configured.')).toBeInTheDocument();
     expect(within(panel()).queryByRole('table')).not.toBeInTheDocument();
   });
@@ -180,7 +180,7 @@ describe('<ContactView> tabs', () => {
     svc.get.mockResolvedValue(contactPage({ organizations: [] }));
     renderAt();
 
-    await userEvent.click(await screen.findByRole('tab', { name: 'AMRUT contact details' }));
+    await userEvent.click(await screen.findByRole('tab', { name: 'SARTHI contact details' }));
     expect(within(panel()).getByText('This card is not configured.')).toBeInTheDocument();
     await userEvent.click(tab('Implementation partner'));
     expect(within(panel()).getByText('This card is not configured.')).toBeInTheDocument();
@@ -193,10 +193,10 @@ describe('<ContactView> tabs', () => {
     expect(within(panel()).getByRole('heading', { name: /Helpline & WhatsApp/ })).toBeInTheDocument();
     expect(fields()).toEqual(['WhatsApp number', 'Pre-filled message', 'Phone', 'Email', 'Hours', 'Implementation Partner']);
     /* Neither set: the button uses the AMRUT card's phone and the website's own message. */
-    expect(cellText(row('WhatsApp number'), 2)).toBe('Not set: the AMRUT phone number (+91 97301 51450) is used.');
+    expect(cellText(row('WhatsApp number'), 2)).toBe('Not set: the SARTHI phone number (+91 97301 51450) is used.');
     expect(cellText(row('Pre-filled message'), 2)).toBe('Not set: the website’s default message is used.');
     /* The Helpline popup has no fields of its own: the card says where it reads from. */
-    expect(within(panel()).getByText(/The Helpline popup shows the AMRUT phone and email \(AMRUT contact details tab\)/)).toBeInTheDocument();
+    expect(within(panel()).getByText(/The Helpline popup shows the SARTHI phone and email \(SARTHI contact details tab\)/)).toBeInTheDocument();
     /* Saved with the banner and the cards, so it shares their time. */
     expect(screen.getByText(/Last updated/)).toBeInTheDocument();
   });
@@ -231,7 +231,7 @@ describe('<ContactView> tabs', () => {
     renderAt('/cms/contact?tab=helpline');
 
     await within(await openPanel()).findByRole('heading', { name: /Programme Helpline/ });
-    expect(within(panel()).getByText(/The AMRUT contact details card is hidden/)).toBeInTheDocument();
+    expect(within(panel()).getByText(/The SARTHI contact details card is hidden/)).toBeInTheDocument();
     expect(cellText(row('Phone'), 2)).toBe('Not set: the website’s built-in phone number is used.');
     expect(within(row('Hours')).getByText('Mon to Sat')).toBeInTheDocument();
   });
@@ -250,7 +250,7 @@ describe('<ContactView> tabs', () => {
 
   it.each([
     ['page', 'Page information', '/cms/contact/page/edit'],
-    ['amrut', 'AMRUT contact details', '/cms/contact/amrut/edit'],
+    ['amrut', 'SARTHI contact details', '/cms/contact/amrut/edit'],
     ['partner', 'Implementation partner', '/cms/contact/partner/edit'],
     ['helpline', 'Helpline & WhatsApp', '/cms/contact/helpline/edit'],
   ])('opens the %s section on its own Edit page from the Edit button on its tab', async (key, name, target) => {
@@ -511,12 +511,12 @@ describe('<ContactView> tabs', () => {
     await screen.findByRole('tab', { name: 'Page information' });
     /* One tab stop: only the open tab is reachable with Tab. */
     expect(tab('Page information')).toHaveAttribute('tabindex', '0');
-    expect(tab('AMRUT contact details')).toHaveAttribute('tabindex', '-1');
+    expect(tab('SARTHI contact details')).toHaveAttribute('tabindex', '-1');
 
     tab('Page information').focus();
     await userEvent.keyboard('{ArrowRight}');
-    expect(tab('AMRUT contact details')).toHaveAttribute('aria-selected', 'true');
-    expect(tab('AMRUT contact details')).toHaveFocus();
+    expect(tab('SARTHI contact details')).toHaveAttribute('aria-selected', 'true');
+    expect(tab('SARTHI contact details')).toHaveFocus();
     expect(location()).toHaveTextContent('/cms/contact?tab=amrut');
 
     await userEvent.keyboard('{End}');
@@ -538,7 +538,7 @@ describe('<ContactView> tabs', () => {
     await screen.findByRole('tab', { name: 'Page information' });
     expect(screen.getByText('This content is not published')).toBeInTheDocument();
     /* The warning sits above the tabs, so it stays on every tab. */
-    await userEvent.click(tab('AMRUT contact details'));
+    await userEvent.click(tab('SARTHI contact details'));
     expect(screen.getByText('This content is not published')).toBeInTheDocument();
 
     await userEvent.click(screen.getByRole('button', { name: 'Publish' }));
@@ -566,7 +566,7 @@ describe('<ContactView> tabs', () => {
     expect(screen.queryByRole('button', { name: 'Publish' })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Unpublish' })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Edit' })).not.toBeInTheDocument();
-    await userEvent.click(tab('AMRUT contact details'));
+    await userEvent.click(tab('SARTHI contact details'));
     expect(screen.queryByRole('button', { name: 'Edit' })).not.toBeInTheDocument();
   });
 

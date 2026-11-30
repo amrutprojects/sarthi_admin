@@ -188,7 +188,7 @@ function LiveCurriculum({ courseCode }: { courseCode: string }) {
     retry: false,
   });
   useEffect(() => {
-    document.title = `${courseCode} — ${TITLE} — AMRUT × SUMAGO Admin`;
+    document.title = `${courseCode} — ${TITLE} — SARTHI Admin`;
   }, [courseCode]);
   return (
     <div className="page">
@@ -206,7 +206,7 @@ function LiveCurriculum({ courseCode }: { courseCode: string }) {
         isNotFound(q.error) ? (
           <EmptyState
             title="No curriculum from the LMS"
-            msg="The LMS has no published version of this course for Amrut, or it does not offer curricula yet (its dynamic modules are switched off)."
+            msg="The LMS has no published version of this course for Sarthi, or it does not offer curricula yet (its dynamic modules are switched off)."
           >
             <button type="button" className="btn" onClick={() => void q.refetch()}>
               Try again

@@ -12,7 +12,7 @@ describe('TodayPage — no live source yet', () => {
     expect(document.body).not.toHaveTextContent(
       /Operational snapshot|2026|Sessions today|Students present|Session schedule|Open items for today|LIVE/,
     );
-    expect(document.title).toBe("Today's Operations — AMRUT × SUMAGO Admin");
+    expect(document.title).toBe("Today's Operations — SARTHI Admin");
   });
 
   it('keeps the real navigation links', () => {

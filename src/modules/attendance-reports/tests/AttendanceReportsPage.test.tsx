@@ -83,7 +83,7 @@ describe('AttendanceReportsPage', () => {
       expect.objectContaining({ level: 'centre', division: 'PUNE', district: 'PUN' }),
       expect.anything(),
     );
-    expect(screen.getByText('Not in Amrut masters')).toBeInTheDocument();
+    expect(screen.getByText('Not in Sarthi masters')).toBeInTheDocument();
 
     await userEvent.click(screen.getByRole('button', { name: 'Pune Test Centre' }));
     expect(await screen.findByText('PUN01-B1')).toBeInTheDocument();

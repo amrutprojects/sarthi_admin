@@ -5,11 +5,11 @@ import AS from '../../../legacy';
 import { canDo, canOpen } from '../../../modules/auth/permissions';
 import { IMPACT_TAB_PATH, impactEditPath, impactViewPath } from './constants';
 
-describe('AMRUT Impact Management menu', () => {
+describe('SARTHI Impact Management menu', () => {
   it('is a tab of Home Page Management, directly after Board Members Management, and no sidebar entry of its own', () => {
     const at = NAV.findIndex((n) => !isNavGroup(n) && n.k === 'cms-impact');
     expect(at).toBeGreaterThan(-1);
-    expect(NAV[at]).toEqual({ k: 'cms-impact', l: 'AMRUT Impact Management', i: 'chart', r: '/cms/home-page?tab=impact' });
+    expect(NAV[at]).toEqual({ k: 'cms-impact', l: 'SARTHI Impact Management', i: 'chart', r: '/cms/home-page?tab=impact' });
     /* In home page order: the impact figures come straight after the board. */
     const prev = NAV[at - 1];
     expect(prev && !isNavGroup(prev) ? prev.k : '').toBe('cms-board');
@@ -20,7 +20,7 @@ describe('AMRUT Impact Management menu', () => {
 
     expect(SIDEBAR_NAV.some((n) => !isNavGroup(n) && n.k === 'cms-impact')).toBe(false);
     expect(sidebarKey('cms-impact')).toBe('cms-home-page');
-    expect(HOME_PAGE_TABS.find((t) => t.menu === 'cms-impact')).toEqual({ k: 'impact', l: "AMRUT's Impact", menu: 'cms-impact' });
+    expect(HOME_PAGE_TABS.find((t) => t.menu === 'cms-impact')).toEqual({ k: 'impact', l: "SARTHI's Impact", menu: 'cms-impact' });
   });
 
   it('uses an icon the legacy icon set draws, not its fallback for unknown names', () => {

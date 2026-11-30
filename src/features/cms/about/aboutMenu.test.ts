@@ -4,11 +4,11 @@ import { ADMIN_ROUTES, HOME_PAGE_REDIRECTS, HOME_PAGE_TABS, NAV, SIDEBAR_NAV, is
 import { canDo, canOpen } from '../../../modules/auth/permissions';
 import { aboutCreatePath, aboutEditPath, aboutViewPath } from './constants';
 
-describe('About AMRUT Management menu', () => {
+describe('About SARTHI Management menu', () => {
   it('is the last tab of Home Page Management, and no sidebar entry of its own', () => {
     const at = NAV.findIndex((n) => !isNavGroup(n) && n.k === 'cms-about');
     expect(at).toBeGreaterThan(-1);
-    expect(NAV[at]).toEqual({ k: 'cms-about', l: 'About AMRUT Management', i: 'building', r: '/cms/home-page?tab=about' });
+    expect(NAV[at]).toEqual({ k: 'cms-about', l: 'About SARTHI Management', i: 'building', r: '/cms/home-page?tab=about' });
     const group = NAV.slice(0, at)
       .reverse()
       .find((n) => isNavGroup(n));
@@ -16,7 +16,7 @@ describe('About AMRUT Management menu', () => {
 
     expect(SIDEBAR_NAV.some((n) => !isNavGroup(n) && n.k === 'cms-about')).toBe(false);
     expect(sidebarKey('cms-about')).toBe('cms-home-page');
-    expect(HOME_PAGE_TABS[HOME_PAGE_TABS.length - 1]).toEqual({ k: 'about', l: 'About AMRUT', menu: 'cms-about' });
+    expect(HOME_PAGE_TABS[HOME_PAGE_TABS.length - 1]).toEqual({ k: 'about', l: 'About SARTHI', menu: 'cms-about' });
   });
 
   it('opens with cms-about.view only, and respects Menu Visibility', () => {

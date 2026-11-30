@@ -292,7 +292,7 @@ const schemesSection = {
 const about = () => ({
   section: {
     id: 'a1',
-    heading: pair('अमृत विषयी माहिती', 'About heading'),
+    heading: pair('सारथी विषयी माहिती', 'About heading'),
     subtitle: BLANK,
     description: pair('वर्णन', 'About description'),
     showSection: true,
@@ -328,10 +328,10 @@ const LABELS = [
   'Live Dashboard',
   'Skill Development Diploma',
   'Leadership & Governing Board',
-  "AMRUT's Impact",
-  'The AMRUT Ecosystem',
-  'AMRUT Schemes',
-  'About AMRUT',
+  "SARTHI's Impact",
+  'The SARTHI Ecosystem',
+  'SARTHI Schemes',
+  'About SARTHI',
 ];
 /* The text each tab shows once its section has loaded. */
 const CONTENT: Record<string, string> = {
@@ -346,10 +346,10 @@ const CONTENT: Record<string, string> = {
   'Live Dashboard': 'Live dashboard heading',
   'Skill Development Diploma': 'Diploma band heading',
   'Leadership & Governing Board': 'Board Member One',
-  "AMRUT's Impact": 'Impact districts',
-  'The AMRUT Ecosystem': 'Ecosystem programme',
-  'AMRUT Schemes': 'Scheme title',
-  'About AMRUT': '1. Section settings',
+  "SARTHI's Impact": 'Impact districts',
+  'The SARTHI Ecosystem': 'Ecosystem programme',
+  'SARTHI Schemes': 'Scheme title',
+  'About SARTHI': '1. Section settings',
 };
 
 const signInAs = (codes: string[], { portal = 'admin', hidden = [] }: { portal?: Portal; hidden?: string[] } = {}) => {
@@ -475,7 +475,7 @@ describe('Home Page Management', () => {
   it('opens the tab named in ?tab=', async () => {
     renderApp('/cms/home-page?tab=impact');
 
-    expect(await openTab()).toBe("AMRUT's Impact");
+    expect(await openTab()).toBe("SARTHI's Impact");
     expect(await screen.findByText('Impact districts')).toBeInTheDocument();
     expect(heroService.get).not.toHaveBeenCalled();
   });
@@ -485,7 +485,7 @@ describe('Home Page Management', () => {
     const { unmount } = renderApp('/cms/home-page');
 
     expect(await openTab()).toBe('Leadership & Governing Board');
-    expect(tabLabels()).toEqual(['Leadership & Governing Board', 'About AMRUT']);
+    expect(tabLabels()).toEqual(['Leadership & Governing Board', 'About SARTHI']);
     expect(await screen.findByText('Board Member One')).toBeInTheDocument();
     /* A view-only administrator gets no Add button, and a Shown badge instead of the "Show on website" switch. */
     expect(screen.queryByRole('button', { name: /Add Member/ })).not.toBeInTheDocument();
@@ -533,7 +533,7 @@ describe('Home Page Management', () => {
             'Programme at a glance',
             'Quick Actions',
             'Live Dashboard',
-            'AMRUT Schemes',
+            'SARTHI Schemes',
           ].includes(l),
       ),
     );
@@ -549,8 +549,8 @@ describe('Home Page Management', () => {
     signInAs(['cms-impact.view', 'cms-faqs.view'], { portal: 'website' });
     renderApp('/cms/home-page?tab=board');
 
-    expect(await openTab()).toBe("AMRUT's Impact");
-    expect(tabLabels()).toEqual(["AMRUT's Impact"]);
+    expect(await openTab()).toBe("SARTHI's Impact");
+    expect(tabLabels()).toEqual(["SARTHI's Impact"]);
   });
 
   it('is not open to a user who may view none of the sections', async () => {
@@ -572,10 +572,10 @@ describe('Home Page Management', () => {
       ['/cms/live-dashboard', 'Live Dashboard'],
       ['/cms/highlight', 'Skill Development Diploma'],
       ['/cms/board-members', 'Leadership & Governing Board'],
-      ['/cms/impact', "AMRUT's Impact"],
-      ['/cms/amrut-ecosystem', 'The AMRUT Ecosystem'],
-      ['/cms/amrut-schemes', 'AMRUT Schemes'],
-      ['/cms/about-amrut', 'About AMRUT'],
+      ['/cms/impact', "SARTHI's Impact"],
+      ['/cms/amrut-ecosystem', 'The SARTHI Ecosystem'],
+      ['/cms/amrut-schemes', 'SARTHI Schemes'],
+      ['/cms/about-amrut', 'About SARTHI'],
     ];
     for (const [path, label] of moved) {
       const { unmount } = renderApp(path);
@@ -600,10 +600,10 @@ describe('a home page section’s own pages', () => {
     ['/cms/highlight/edit', 'Edit', 'Back', 'Skill Development Diploma'],
     ['/cms/board-members/settings', 'Section settings', 'Back', 'Leadership & Governing Board'],
     ['/cms/board-members/create', 'Add Member', 'Cancel', 'Leadership & Governing Board'],
-    ['/cms/impact/create', 'Add New Statistic', 'Back', "AMRUT's Impact"],
-    ['/cms/amrut-ecosystem/settings', 'Section settings', 'Cancel', 'The AMRUT Ecosystem'],
-    ['/cms/amrut-schemes/create', 'Add New Scheme', 'Back', 'AMRUT Schemes'],
-    ['/cms/about-amrut/facts/create', 'Add New Information Row', 'Back', 'About AMRUT'],
+    ['/cms/impact/create', 'Add New Statistic', 'Back', "SARTHI's Impact"],
+    ['/cms/amrut-ecosystem/settings', 'Section settings', 'Cancel', 'The SARTHI Ecosystem'],
+    ['/cms/amrut-schemes/create', 'Add New Scheme', 'Back', 'SARTHI Schemes'],
+    ['/cms/about-amrut/facts/create', 'Add New Information Row', 'Back', 'About SARTHI'],
   ];
 
   it.each(pages)('%s sits under its tab in the breadcrumb, and %s… returns to that tab', async (path, crumb, button, tab) => {
@@ -628,8 +628,8 @@ describe('a home page section’s own pages', () => {
   it('links its breadcrumb back to the tab, and to Home Page Management', async () => {
     renderApp('/cms/amrut-schemes/settings');
 
-    await userEvent.click(await screen.findByText('AMRUT Schemes', { selector: '.crumb > a' }, { timeout: 5000 }));
-    expect(await openTab()).toBe('AMRUT Schemes');
+    await userEvent.click(await screen.findByText('SARTHI Schemes', { selector: '.crumb > a' }, { timeout: 5000 }));
+    expect(await openTab()).toBe('SARTHI Schemes');
     expect(currentPath()).toBe('/cms/home-page?tab=schemes');
   });
 });
@@ -705,10 +705,10 @@ describe('<HomePageView>', () => {
 });
 
 /*
- * About AMRUT edits inline, on the tab itself: its switch must not remount it, which would throw the unsaved edits
+ * About SARTHI edits inline, on the tab itself: its switch must not remount it, which would throw the unsaved edits
  * away, yet its next save has to send the version the switch left, or it is refused as changed since it was opened.
  */
-describe('the About AMRUT tab’s "Show on website" switch', () => {
+describe('the About SARTHI tab’s "Show on website" switch', () => {
   const SWITCHED = '2026-11-16T10:00:00.000Z';
   const SAVED = '2026-11-16T11:00:00.000Z';
   const CHANGED_ELSEWHERE = 'This section was changed elsewhere — reload to see the latest version.';
@@ -770,7 +770,7 @@ describe('the About AMRUT tab’s "Show on website" switch', () => {
     await userEvent.click(within(panel).getByRole('button', { name: 'Save settings' }));
     await waitFor(() => expect(aboutService.updateSection).toHaveBeenCalledTimes(2));
     expect(aboutService.updateSection).toHaveBeenLastCalledWith({
-      heading: pair('अमृत विषयी माहिती', 'About heading!'),
+      heading: pair('सारथी विषयी माहिती', 'About heading!'),
       subtitle: BLANK,
       expectedUpdatedAt: SAVED,
     });

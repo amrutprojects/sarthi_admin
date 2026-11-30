@@ -54,7 +54,7 @@ const scheme = (n: number, extra: Partial<ApiScheme> = {}): ApiScheme => ({
 
 const section = (): ApiSchemesSection => ({
   id: 's1',
-  heading: pair('अमृत योजना विभाग', 'AMRUT Schemes'),
+  heading: pair('अमृत योजना विभाग', 'SARTHI Schemes'),
   subtitle: pair(
     'अमृत संस्थेद्वारे राबवल्या जाणाऱ्या विविध प्रशिक्षण व विकास योजना.',
     'Training and development schemes implemented by AMRUT.',
@@ -115,7 +115,7 @@ beforeEach(() => {
   vi.mocked(schemesService.getSection).mockResolvedValue(section());
 });
 
-describe('AMRUT Schemes list', () => {
+describe('SARTHI Schemes list', () => {
   it('is a FAQ-style table: Sr. No., Order, Scheme, Link, Last date, Status, Updated and Action', async () => {
     vi.mocked(schemesService.list).mockResolvedValue([
       scheme(1, {
@@ -385,7 +385,7 @@ describe('View Scheme', () => {
 
     expect(await screen.findByRole('heading', { name: /Scheme 7/ })).toHaveTextContent('Scheme 7Order 7');
     expect(schemesService.get).toHaveBeenCalledWith(viewed().id);
-    expect(crumbs()).toEqual(['Dashboard', 'CMS', 'Home Page Management', 'AMRUT Schemes', 'View']);
+    expect(crumbs()).toEqual(['Dashboard', 'CMS', 'Home Page Management', 'SARTHI Schemes', 'View']);
     expect(field('Scheme title')).toHaveTextContent('योजना 7Scheme 7');
     expect(field('Description')).toHaveTextContent('वर्णन 7Description 7');
     expect(field('Badge')).toHaveTextContent('हा कार्यक्रमThis programme');
@@ -397,7 +397,7 @@ describe('View Scheme', () => {
     expect(field('Card style')).toHaveTextContent('Highlighted');
     expect(field('Display order')).toHaveTextContent('7');
     expect(within(field('Status')).getByText('Active')).toBeInTheDocument();
-    expect(field('On the website')).toHaveTextContent('Shown in the AMRUT Schemes section');
+    expect(field('On the website')).toHaveTextContent('Shown in the SARTHI Schemes section');
     expect(field('Created')).not.toHaveTextContent('—');
     expect(field('Last updated')).not.toHaveTextContent('—');
     /* The card as the website draws it, in both languages. */

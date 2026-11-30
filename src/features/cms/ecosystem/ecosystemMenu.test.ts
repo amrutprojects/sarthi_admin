@@ -4,11 +4,11 @@ import { ADMIN_ROUTES, HOME_PAGE_REDIRECTS, HOME_PAGE_TABS, NAV, SIDEBAR_NAV, is
 import { canDo, canOpen } from '../../../modules/auth/permissions';
 import { ECOSYSTEM_TAB_PATH, ecosystemEditPath, ecosystemViewPath } from './constants';
 
-describe('The AMRUT Ecosystem menu', () => {
-  it('is a tab of Home Page Management, after AMRUT Impact Management, and no sidebar entry of its own', () => {
+describe('The SARTHI Ecosystem menu', () => {
+  it('is a tab of Home Page Management, after SARTHI Impact Management, and no sidebar entry of its own', () => {
     const at = NAV.findIndex((n) => !isNavGroup(n) && n.k === 'cms-ecosystem');
     expect(at).toBeGreaterThan(-1);
-    expect(NAV[at]).toEqual({ k: 'cms-ecosystem', l: 'The AMRUT Ecosystem', i: 'layers', r: '/cms/home-page?tab=ecosystem' });
+    expect(NAV[at]).toEqual({ k: 'cms-ecosystem', l: 'The SARTHI Ecosystem', i: 'layers', r: '/cms/home-page?tab=ecosystem' });
     const prev = NAV[at - 1];
     expect(prev && !isNavGroup(prev) ? prev.k : '').toBe('cms-impact');
     const group = NAV.slice(0, at)
@@ -20,7 +20,7 @@ describe('The AMRUT Ecosystem menu', () => {
     expect(sidebarKey('cms-ecosystem')).toBe('cms-home-page');
     expect(HOME_PAGE_TABS.find((t) => t.menu === 'cms-ecosystem')).toEqual({
       k: 'ecosystem',
-      l: 'The AMRUT Ecosystem',
+      l: 'The SARTHI Ecosystem',
       menu: 'cms-ecosystem',
     });
   });

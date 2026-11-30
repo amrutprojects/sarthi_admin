@@ -59,7 +59,7 @@ describe('<ContactSectionEdit>', () => {
   it('shows only the AMRUT card on its Edit page and saves it with a PUT that leaves the rest of the page as loaded', async () => {
     renderAt('/cms/contact/amrut/edit');
 
-    expect(await screen.findByRole('heading', { name: 'Edit AMRUT Contact Details' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Edit SARTHI Contact Details' })).toBeInTheDocument();
     expect(await screen.findByLabelText(/^Organisation name \(Marathi\)/)).toHaveValue('अमृत');
     expect(screen.getByLabelText(/^Address \(English\)/)).toHaveValue('Pune office');
     expect(screen.getByLabelText(/^Phone/)).toHaveValue('+91 97301 51450');
@@ -77,7 +77,7 @@ describe('<ContactSectionEdit>', () => {
     await userEvent.type(email, '  new@example.org ');
     await userEvent.click(screen.getByRole('button', { name: 'Save changes' }));
     /* Saving asks first, and sends nothing until confirmed. */
-    expect(screen.getByRole('dialog')).toHaveTextContent('Are you sure you want to save the changes to the AMRUT contact details?');
+    expect(screen.getByRole('dialog')).toHaveTextContent('Are you sure you want to save the changes to the SARTHI contact details?');
     expect(svc.update).not.toHaveBeenCalled();
     await userEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Yes, save' }));
 
@@ -96,7 +96,7 @@ describe('<ContactSectionEdit>', () => {
     expect(sent).not.toHaveProperty('whatsappNumber');
     expect(sent).not.toHaveProperty('whatsappMessage');
 
-    await waitFor(() => expect(toasts()).toHaveTextContent('AMRUT contact details updated'));
+    await waitFor(() => expect(toasts()).toHaveTextContent('SARTHI contact details updated'));
     expect(location()).toHaveTextContent('/cms/contact?tab=amrut');
   });
 
@@ -186,7 +186,7 @@ describe('<ContactSectionEdit>', () => {
     expect(await screen.findByRole('heading', { name: 'Edit Helpline & WhatsApp' })).toBeInTheDocument();
     const number = await screen.findByLabelText(/^WhatsApp number/);
     expect(number).toHaveValue('');
-    expect(screen.getByText('Digits with country code, e.g. 919730151450. Leave blank to use the AMRUT phone number above.')).toBeInTheDocument();
+    expect(screen.getByText('Digits with country code, e.g. 919730151450. Leave blank to use the SARTHI phone number above.')).toBeInTheDocument();
     expect(screen.getByText('Typed into the chat for the visitor; leave both blank for the default message.')).toBeInTheDocument();
     /* Nothing from the other sections. */
     expect(screen.queryByLabelText(/^Page title/)).not.toBeInTheDocument();

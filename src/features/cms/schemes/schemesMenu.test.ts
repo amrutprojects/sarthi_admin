@@ -4,11 +4,11 @@ import { ADMIN_ROUTES, HOME_PAGE_REDIRECTS, HOME_PAGE_TABS, NAV, SIDEBAR_NAV, is
 import { canDo, canOpen } from '../../../modules/auth/permissions';
 import { schemeEditPath, schemeViewPath } from './constants';
 
-describe('AMRUT Schemes Management menu', () => {
-  it('is a tab of Home Page Management, after The AMRUT Ecosystem, and no sidebar entry of its own', () => {
+describe('SARTHI Schemes Management menu', () => {
+  it('is a tab of Home Page Management, after The SARTHI Ecosystem, and no sidebar entry of its own', () => {
     const at = NAV.findIndex((n) => !isNavGroup(n) && n.k === 'cms-schemes');
     expect(at).toBeGreaterThan(-1);
-    expect(NAV[at]).toEqual({ k: 'cms-schemes', l: 'AMRUT Schemes Management', i: 'clipboard', r: '/cms/home-page?tab=schemes' });
+    expect(NAV[at]).toEqual({ k: 'cms-schemes', l: 'SARTHI Schemes Management', i: 'clipboard', r: '/cms/home-page?tab=schemes' });
     const prev = NAV[at - 1];
     expect(prev && !isNavGroup(prev) ? prev.k : '').toBe('cms-ecosystem');
     const group = NAV.slice(0, at)
@@ -18,7 +18,7 @@ describe('AMRUT Schemes Management menu', () => {
 
     expect(SIDEBAR_NAV.some((n) => !isNavGroup(n) && n.k === 'cms-schemes')).toBe(false);
     expect(sidebarKey('cms-schemes')).toBe('cms-home-page');
-    expect(HOME_PAGE_TABS.find((t) => t.menu === 'cms-schemes')).toEqual({ k: 'schemes', l: 'AMRUT Schemes', menu: 'cms-schemes' });
+    expect(HOME_PAGE_TABS.find((t) => t.menu === 'cms-schemes')).toEqual({ k: 'schemes', l: 'SARTHI Schemes', menu: 'cms-schemes' });
   });
 
   it('opens with cms-schemes.view, and is hidden without it or when Menu Visibility hides it', () => {

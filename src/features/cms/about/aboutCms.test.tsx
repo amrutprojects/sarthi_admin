@@ -61,7 +61,7 @@ const card = (n: number, heading: Bilingual, required: boolean): ApiAboutCard =>
 const about = (): ApiAbout => ({
   section: {
     id: 's1',
-    heading: pair('अमृत विषयी माहिती', 'About AMRUT'),
+    heading: pair('सारथी विषयी माहिती', 'About SARTHI'),
     subtitle: pair('', ''),
     description: pair('मराठी वर्णन', 'AMRUT - the Academy of Maharashtra Research'),
     showSection: true,
@@ -127,25 +127,25 @@ beforeEach(() => {
   vi.mocked(aboutService.get).mockResolvedValue(about());
 });
 
-describe('About AMRUT tab', () => {
+describe('About SARTHI tab', () => {
   it('shows the saved section settings and description in editable fields', async () => {
     renderAt(TAB);
-    expect(await screen.findByLabelText('Section heading (English) *')).toHaveValue('About AMRUT');
-    expect(screen.getByLabelText('Section heading (Marathi) *')).toHaveValue('अमृत विषयी माहिती');
+    expect(await screen.findByLabelText('Section heading (English) *')).toHaveValue('About SARTHI');
+    expect(screen.getByLabelText('Section heading (Marathi) *')).toHaveValue('सारथी विषयी माहिती');
     expect(screen.getByLabelText('Description (English) *')).toHaveValue('AMRUT - the Academy of Maharashtra Research');
     /* Showing the section is the tab's one "Show on website" switch (Home Page Management), not a box here. */
     expect(screen.queryByRole('checkbox', { name: /Show this section/ })).not.toBeInTheDocument();
   });
 
   it('saves the section settings without touching whether the website shows the section', async () => {
-    vi.mocked(aboutService.updateSection).mockResolvedValue({ ...about().section, heading: pair('अमृत विषयी माहिती', 'About AMRUT!') });
+    vi.mocked(aboutService.updateSection).mockResolvedValue({ ...about().section, heading: pair('सारथी विषयी माहिती', 'About SARTHI!') });
     renderAt(TAB);
     await userEvent.type(await screen.findByLabelText('Section heading (English) *'), '!');
     await userEvent.click(screen.getByRole('button', { name: 'Save settings' }));
 
     await waitFor(() =>
       expect(aboutService.updateSection).toHaveBeenCalledWith({
-        heading: pair('अमृत विषयी माहिती', 'About AMRUT!'),
+        heading: pair('सारथी विषयी माहिती', 'About SARTHI!'),
         subtitle: pair('', ''),
         expectedUpdatedAt: T.updatedAt,
       }),
@@ -366,19 +366,19 @@ describe('View Information Row / View About Card', () => {
 
     expect(await screen.findByRole('heading', { level: 1 })).toHaveTextContent('HeadquartersOrder 2');
     expect(aboutService.getItem).toHaveBeenCalledWith('facts', 'f2');
-    expect(crumbs()).toEqual(['Dashboard', 'CMS', 'Home Page Management', 'About AMRUT', 'View']);
+    expect(crumbs()).toEqual(['Dashboard', 'CMS', 'Home Page Management', 'About SARTHI', 'View']);
     const field = (label: string) => screen.getByText(label, { selector: 'td b' }).closest('tr') as HTMLElement;
     expect(field('Label')).toHaveTextContent('मुख्यालयHeadquarters');
     expect(field('Value')).toHaveTextContent('मुख्यालय: पुणेHeadquarters: Pune');
     expect(field('Display order')).toHaveTextContent('2');
     expect(within(field('Status')).getByText('Active')).toBeInTheDocument();
-    expect(field('On the website')).toHaveTextContent('Shown in the About AMRUT section');
+    expect(field('On the website')).toHaveTextContent('Shown in the About SARTHI section');
     expect(field('Created')).not.toHaveTextContent('—');
     expect(field('Last updated')).not.toHaveTextContent('—');
     expect(screen.queryByText('Required card')).toBeNull();
 
     /* The tab crumb goes back to the tab. */
-    await userEvent.click(screen.getByText('About AMRUT', { selector: '.crumb > a' }));
+    await userEvent.click(screen.getByText('About SARTHI', { selector: '.crumb > a' }));
     expect(currentPath()).toBe(TAB);
   });
 

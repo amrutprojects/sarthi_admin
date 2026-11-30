@@ -15,7 +15,7 @@ vi.mock('../../../modules/auth/auth-context', () => ({
 
 const ALL = ['cms-pagebanners.view', 'cms-pagebanners.update'];
 const CHANGED = '2026-11-17T10:00:00.000Z';
-const PAGES = ['About AMRUT', 'FAQs', 'Sarthi programme', 'Check Application Status', 'Verify Certificate'];
+const PAGES = ['About SARTHI', 'FAQs', 'Sarthi programme', 'Check Application Status', 'Verify Certificate'];
 const PATHS = ['/about', '/faq', '/programme', '/track', '/verify'];
 
 /* What GET /cms/page-banners lists, kept up to date by the PUTs below: all five keys in list order, every one default. */
@@ -102,13 +102,13 @@ describe('page banners API', () => {
     expect(PAGE_BANNERS.map((p) => p.page)).toEqual(PAGES);
     expect(PAGE_BANNERS.map((p) => p.path)).toEqual(PATHS);
     expect(PAGE_BANNERS.map((p) => p.title)).toEqual([
-      { en: 'About AMRUT', mr: 'अमृत विषयी माहिती' },
+      { en: 'About SARTHI', mr: 'सारथी विषयी माहिती' },
       { en: 'FAQs', mr: 'प्रश्नोत्तरे' },
       { en: 'SARTHI', mr: 'सारथी' },
       { en: 'Check Application Status', mr: 'अर्जाची स्थिती पहा' },
       { en: 'Verify Certificate', mr: 'प्रमाणपत्र पडताळणी' },
     ]);
-    /* About's default subtitle follows the About AMRUT description, so it has no fixed text. */
+    /* About's default subtitle follows the About SARTHI description, so it has no fixed text. */
     expect(PAGE_BANNERS[0]!.subtitle).toBeNull();
     expect(PAGE_BANNERS.slice(1).every((p) => p.subtitle && p.subtitle.mr && p.subtitle.en)).toBe(true);
   });
@@ -184,7 +184,7 @@ describe('Page Banners screen', () => {
     expect(cell(faq, 2)).toHaveTextContent('Questionsप्रश्नCustom title');
     expect(cell(faq, 3)).toHaveTextContent('Frequently asked questions.वारंवार विचारले जाणारे प्रश्न.Default subtitle');
     /* About's default subtitle is described, not quoted. */
-    expect(cell(rowOf('About AMRUT'), 3)).toHaveTextContent('The first 160 characters of the About AMRUT descriptionDefault subtitle');
+    expect(cell(rowOf('About SARTHI'), 3)).toHaveTextContent('The first 160 characters of the About SARTHI descriptionDefault subtitle');
 
     expect(screen.getByText('1 of 5 customised')).toHaveClass('tag');
     expect(gets()).toHaveLength(1);
@@ -228,11 +228,11 @@ describe('Page Banners screen', () => {
     renderPage();
     await findTable();
 
-    const dialog = await openEdit('About AMRUT');
+    const dialog = await openEdit('About SARTHI');
     const { subMr, subEn } = inputs(dialog);
     expect(subMr).toHaveValue('');
     expect(subEn).toHaveValue('');
-    expect(dialog).toHaveTextContent('Default subtitle: The first 160 characters of the About AMRUT description.');
+    expect(dialog).toHaveTextContent('Default subtitle: The first 160 characters of the About SARTHI description.');
     await userEvent.type(subMr, 'महाराष्ट्रातील युवकांसाठी');
     await userEvent.type(subEn, 'For the youth of Maharashtra');
     await userEvent.click(within(dialog).getByRole('button', { name: 'Save' }));
