@@ -9,6 +9,10 @@ Full note (setting, master switch, API, tests, what stays for later): amrut-kala
 - Off (default, or any error of the state call): the local page exactly as before, no live read.
   On: one live answer per screen; an LMS error is an error state with Retry, never local data.
 - Tests: `tests/g2-live-data.test.tsx`, `tests/api-client.test.ts`.
+- Hybrid batches (28 Nov 2026, lms-api decision `2026-11-28-hybrid-batch-delivery-mode.md`): the LMS `HYBRID` and the
+  Batch Master's stored `BLENDED` are one mode, shown as "Hybrid" (`utils/deliveryMode`, `ModeTag`). A row whose batch
+  is Hybrid appears on both Online Training and Offline Training, with a Mode column; a class session keeps its own
+  mode (online or offline).
 - Not yet: Dashboard / Executive / Today, ToT, detail pages, Progress and later screens.
 - Kept permanently (user rule, 21 Nov 2026): Amrut's `lms_*` tables and the local data the off path shows; the setting
   only chooses the source, nothing is removed.
