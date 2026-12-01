@@ -10,8 +10,8 @@ import { useAuth } from '../../auth';
 import { registrationApi, type Registration, type RegistrationListParams } from '../services/registrationApi';
 
 const PAGE_SIZE = 20;
-type SourceFilter = 'all' | 'IMPORT' | 'PUBLIC_REGISTRATION';
-const SOURCE_LABEL: Record<Registration['source'], string> = { IMPORT: 'Import', PUBLIC_REGISTRATION: 'Registration' };
+type SourceFilter = 'all' | 'IMPORT' | 'PUBLIC_REGISTRATION' | 'IPP';
+const SOURCE_LABEL: Record<Registration['source'], string> = { IMPORT: 'Import', PUBLIC_REGISTRATION: 'Registration', IPP: 'IPP' };
 
 /*
  * Student Registration menu: imported students and registrations from the one students table, server-paged, with a
@@ -108,6 +108,7 @@ export default function RegistrationsPage() {
               <option value="all">All sources</option>
               <option value="IMPORT">Import</option>
               <option value="PUBLIC_REGISTRATION">Registration</option>
+              <option value="IPP">IPP</option>
             </select>
             <input
               type="search"
@@ -172,7 +173,9 @@ export default function RegistrationsPage() {
                       <td className="mono">{(page - 1) * list.data.meta.limit + i + 1}</td>
                       <td className="mono">{r.registrationNumber ?? '—'}</td>
                       <td>
-                        <Badge tone={r.source === 'IMPORT' ? 'blue' : 'saffron'}>{SOURCE_LABEL[r.source]}</Badge>
+                        <Badge tone={r.source === 'IMPORT' ? 'blue' : r.source === 'IPP' ? 'violet' : 'saffron'}>
+                          {SOURCE_LABEL[r.source]}
+                        </Badge>
                       </td>
                       <td>
                         <Link to={`/student-registrations/${r.id}`} className="tw-font-bold hover:tw-underline">

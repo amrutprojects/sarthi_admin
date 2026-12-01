@@ -58,8 +58,8 @@ export function trackItems(s: StudentSummary, centre?: string): ChartItem[] {
     }));
 }
 
-export const SOURCE_LABEL: Record<string, string> = { IMPORT: 'Imported', PUBLIC_REGISTRATION: 'Registration' };
-const SOURCE_COLOUR: Record<string, string> = { IMPORT: '#C8651C', PUBLIC_REGISTRATION: '#1E7A46' };
+export const SOURCE_LABEL: Record<string, string> = { IMPORT: 'Imported', PUBLIC_REGISTRATION: 'Registration', IPP: 'IPP' };
+const SOURCE_COLOUR: Record<string, string> = { IMPORT: '#C8651C', PUBLIC_REGISTRATION: '#1E7A46', IPP: '#5B4BB7' };
 
 export function sourceItems(s: StudentSummary, centre?: string): ChartItem[] {
   return s.bySource.map((x) => ({

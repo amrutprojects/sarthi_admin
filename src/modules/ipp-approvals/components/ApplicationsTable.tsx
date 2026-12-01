@@ -5,7 +5,7 @@ import ServerTable, { type ServerColumn, type ServerSort } from '../../../compon
 import type { PageMeta } from '../../../services/api-client';
 import type { RowSelection } from '../hooks/useRowSelection';
 import { useShowNames } from '../hooks/useShowNames';
-import { eventLabel, whoLabel } from '../labels';
+import { asShown, eventLabel, whoLabel } from '../labels';
 import type { ApplicationRow } from '../types/ippApprovals.types';
 import { applicationPath, batchPath, type ListState } from '../utils';
 import { ForWhom, StageBadge, Wrap } from './common';
@@ -35,7 +35,7 @@ function PageCheckbox({ rows, selection }: { rows: ApplicationRow[]; selection: 
 /* Where it is and the latest step; for a rejection who sent it back and why. */
 function Standing({ row }: { row: ApplicationRow }) {
   const names = useShowNames();
-  const e = row.lastEvent;
+  const e = row.lastEvent ? asShown(row.lastEvent) : null;
   return (
     <div className="tw-min-w-[190px] tw-max-w-[300px] tw-whitespace-normal">
       <StageBadge stage={row.stage} label={row.stageLabel} />

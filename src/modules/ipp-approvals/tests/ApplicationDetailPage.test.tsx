@@ -123,6 +123,27 @@ describe('IPP application — record', () => {
     expect(screen.getByText('Sent back by Meera Shah (COEP).').closest('.callout')).toHaveTextContent('Photo is not clear');
   });
 
+  it('shows the Super Admin’s final approval (Head Office approval off) as Head Office’s', async () => {
+    api.application.mockResolvedValue(
+      detail({
+        stage: 'APPROVED',
+        stageLabel: 'Final approved',
+        history: [
+          event({ event: 'APPROVED', from: 'SUPER_ADMIN', to: 'APPROVED', reason: null, by: 'Sarthi Admin', role: 'Super Admin' }),
+          event({ event: 'APPROVED', from: 'COEP', to: 'SUPER_ADMIN', reason: null, by: 'Meera Shah', role: 'COEP' }),
+          event(),
+        ],
+      }),
+    );
+    renderAt();
+    const history = within(await screen.findByRole('heading', { name: 'History' }).then((h) => h.closest('.card') as HTMLElement));
+    expect(history.getByText('Approved · Head Office → Final approved')).toBeInTheDocument();
+    expect(history.getByText(/Sarthi Admin \(Head Officer\)/)).toBeInTheDocument();
+    /* Only the Super Admin's own approval is shown so; where COEP sent it stays as it was. */
+    expect(history.getByText('Approved · COEP → Super Admin')).toBeInTheDocument();
+    expect(history.queryByText(/\(Super Admin\)/)).toBeNull();
+  });
+
   it('gives an officer (IPP workspace) the roles of who decided, never their names', async () => {
     portal = 'ipp';
     api.application.mockResolvedValue(

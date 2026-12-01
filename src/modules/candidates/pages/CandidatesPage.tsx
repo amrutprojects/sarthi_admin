@@ -155,7 +155,7 @@ function StudentRegister({ viewSwitch }: { viewSwitch: ReactNode }) {
     {
       k: 'source' as const,
       l: 'Source',
-      options: [opt('', 'All sources'), opt('IMPORT', 'Imported'), opt('PUBLIC_REGISTRATION', 'Registration')],
+      options: [opt('', 'All sources'), opt('IMPORT', 'Imported'), opt('PUBLIC_REGISTRATION', 'Registration'), opt('IPP', 'IPP')],
     },
     {
       k: 'caste' as const,

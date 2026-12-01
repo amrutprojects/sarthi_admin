@@ -194,7 +194,7 @@ export interface StudentView {
   importBatchId: string | null;
   createdAt: string;
   /* IMPORT = imported student, PUBLIC_REGISTRATION = registration; both live in the one students table. */
-  source: 'IMPORT' | 'PUBLIC_REGISTRATION';
+  source: StudentSource;
   registrationNumber: string | null;
   /* Full values for reviewers (registrations.update); the backend audits each list. */
   unmasked?: { email: string | null; mobile: string | null; aadhaar: string | null };
@@ -231,7 +231,8 @@ export interface StudentDetail extends StudentView, StudentProfileFields {
  * eligible = RECEIVED, active; enrolled = eligible with a live batch assignment; awaiting = eligible without one.
  */
 export type StudentBucket = 'applications' | 'pending' | 'eligible' | 'enrolled' | 'awaiting';
-export type StudentSource = 'IMPORT' | 'PUBLIC_REGISTRATION';
+/* IPP = an IPP application at its final approval in IPP Approvals (sent to the LMS like the others). */
+export type StudentSource = 'IMPORT' | 'PUBLIC_REGISTRATION' | 'IPP';
 /* Track filter value for students whose track is to be confirmed (trackCode null). */
 export const NO_TRACK = 'none';
 

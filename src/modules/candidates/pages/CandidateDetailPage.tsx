@@ -16,7 +16,7 @@ import {
   type StudentDocument,
 } from '../../students';
 
-const SOURCE: Record<string, string> = { IMPORT: 'Imported', PUBLIC_REGISTRATION: 'Registration' };
+const SOURCE: Record<string, string> = { IMPORT: 'Imported', PUBLIC_REGISTRATION: 'Registration', IPP: 'IPP' };
 const dash = (v: ReactNode) => (v === null || v === undefined || v === '' ? '—' : v);
 
 /*

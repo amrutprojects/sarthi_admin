@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom';
 import { fmtDateTime } from '../../../components/feedback/apiFeedback';
 import { Card, KvList, Timeline, type TimelineItem } from '../../../components/ui';
 import { useShowNames } from '../hooks/useShowNames';
-import { auditorLabel, eventLabel, stageMove, whoLabel } from '../labels';
+import { asShown, auditorLabel, eventLabel, stageMove, whoLabel } from '../labels';
 import type { ApplicationDetail, ApplicationEdit, ApplicationField, ApprovalEvent } from '../types/ippApprovals.types';
 import { batchPath, fieldText } from '../utils';
 import { FieldRows, Wrap } from './common';
@@ -128,7 +128,7 @@ export function HistoryCard({ history }: { history: ApprovalEvent[] }) {
     <Card title="History">
       {history.length ? (
         <Timeline
-          items={history.map((e) => ({
+          items={history.map(asShown).map((e) => ({
             title: `${eventLabel(e.event)} · ${stageMove(e)}`,
             state: STATE[e.event] ?? '',
             sub: (

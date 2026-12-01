@@ -2,7 +2,7 @@ import { fmtDateTime, toastError, toastOk } from '../../../components/feedback/a
 import { Badge, Callout, Card, KvList, fmt, titleCase } from '../../../components/ui';
 import { useCan } from '../../auth';
 import { useLink, useRetryLink, useTestLink } from '../hooks/useIppApprovals';
-import { STAGE_NAME, plural } from '../labels';
+import { STAGE_NAME, plural, shownFrom } from '../labels';
 import type { LinkItem, LinkState } from '../types/ippApprovals.types';
 import { errorText, isStatus } from '../utils';
 import { ForWhom, LoadProblem, Wrap } from './common';
@@ -38,7 +38,7 @@ function Items({ items, mayEdit, busy, onRetry }: { items: LinkItem[]; mayEdit: 
               <td>
                 {titleCase(i.action)}
                 <div className="muted fs12">
-                  {STAGE_NAME[i.from] ?? i.from} → {STAGE_NAME[i.to] ?? i.to}
+                  {STAGE_NAME[shownFrom(i.action, i.from)] ?? i.from} → {STAGE_NAME[i.to] ?? i.to}
                 </div>
               </td>
               <td>

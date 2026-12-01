@@ -123,6 +123,17 @@ const EVENT_LABEL: Record<string, string> = {
 };
 export const eventLabel = (event: string): string => EVENT_LABEL[event] ?? titleCase(event);
 
+/*
+ * While Head Office approval is off the Super Admin gives the final approval on behalf of Head Office, so the screens show
+ * it as Head Office's: "Head Office → Final approved", by "… (Head Officer)". The record (and the API) keeps who it was.
+ */
+export function asShown<E extends Pick<ApprovalEvent, 'event' | 'from' | 'role'>>(e: E): E {
+  if (e.event !== 'APPROVED' || e.from !== 'SUPER_ADMIN') return e;
+  return { ...e, from: 'HEAD_OFFICE', role: !e.role || e.role === 'Super Admin' ? 'Head Officer' : e.role };
+}
+/* The same for a decision on its way to IPP (action APPROVE from SUPER_ADMIN): from Head Office. */
+export const shownFrom = (action: string, from: Stage): Stage => (action === 'APPROVE' && from === 'SUPER_ADMIN' ? 'HEAD_OFFICE' : from);
+
 /* "COEP → Divisional Officer"; a step without a move (received, corrected) names only where it is. */
 export function stageMove(e: ApprovalEvent): string {
   const to = STAGE_NAME[e.to] ?? e.to;

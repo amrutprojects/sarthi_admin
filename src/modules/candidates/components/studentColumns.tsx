@@ -2,7 +2,7 @@ import { Badge } from '../../../components/ui';
 import { studentStatusLabel, type ServerColumn, type StudentListItem, type StudentSource } from '../../students';
 
 /* Student register columns, shared by the candidate master (/candidates) and the district page's student table. */
-export const SOURCES: Record<StudentSource, string> = { IMPORT: 'Imported', PUBLIC_REGISTRATION: 'Registration' };
+export const SOURCES: Record<StudentSource, string> = { IMPORT: 'Imported', PUBLIC_REGISTRATION: 'Registration', IPP: 'IPP' };
 
 const dateOnly = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString('en-IN', { dateStyle: 'medium' }) : '—');
 

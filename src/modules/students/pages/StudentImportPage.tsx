@@ -334,7 +334,7 @@ function StudentsTab({ reference }: { reference: ImportReference | null }) {
   const [search, setSearch] = useState('');
   const [centre, setCentre] = useState('');
   const [track, setTrack] = useState('');
-  const [source, setSource] = useState<'' | 'IMPORT' | 'PUBLIC_REGISTRATION'>('');
+  const [source, setSource] = useState<'' | 'IMPORT' | 'PUBLIC_REGISTRATION' | 'IPP'>('');
   const [loading, setLoading] = useState(true);
   const [open, setOpen] = useState<StudentDetail | null>(null);
 
@@ -393,6 +393,7 @@ function StudentsTab({ reference }: { reference: ImportReference | null }) {
               <option value="">All sources</option>
               <option value="IMPORT">Import</option>
               <option value="PUBLIC_REGISTRATION">Registration</option>
+              <option value="IPP">IPP</option>
             </select>
             <select
               className="inp sm"

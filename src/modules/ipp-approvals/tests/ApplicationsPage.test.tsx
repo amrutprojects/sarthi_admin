@@ -174,6 +174,21 @@ describe('IPP applications — list', () => {
     expect(within(kiran).queryByText(/Keshav/)).toBeNull();
   });
 
+  it('shows a final approval by the Super Admin (Head Office approval off) as the Head Officer’s', async () => {
+    const last = event({ event: 'APPROVED', from: 'SUPER_ADMIN', to: 'APPROVED', by: 'Sarthi Admin', role: 'Super Admin' });
+    api.applications.mockResolvedValue(
+      pageOf([row({ id: 'app-8', name: 'Kiran Patil', stage: 'APPROVED', stageLabel: 'Final approved', lastEvent: last })]),
+    );
+    const { unmount } = renderAt();
+    let kiran = (await screen.findByRole('link', { name: 'Kiran Patil' })).closest('tr') as HTMLElement;
+    expect(within(kiran).getByText('by Sarthi Admin (Head Officer)')).toBeInTheDocument();
+    unmount();
+    portal = 'ipp';
+    renderAt();
+    kiran = (await screen.findByRole('link', { name: 'Kiran Patil' })).closest('tr') as HTMLElement;
+    expect(within(kiran).getByText('by Head Officer')).toBeInTheDocument();
+  });
+
   it('reads the list, filters, sorting and page from the URL and sends them to the API', async () => {
     renderAt(`/ipp-approvals?view=ALL&q=asha&stage=COEP&district=${PUNE.id}&batch=${BATCH_ID}&sort=name&dir=DESC&page=2`);
     await screen.findByRole('link', { name: 'Asha Patil' });
