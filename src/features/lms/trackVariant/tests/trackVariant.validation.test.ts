@@ -12,7 +12,7 @@ import { formOptions, oftCards } from './fixtures';
 const shape = formOptions.shape;
 
 /* The messages of a failed parse, by field. */
-const messages = (r: { success: boolean; error?: { issues: { path: (string | number)[]; message: string }[] } }) =>
+const messages = (r: { success: boolean; error?: { issues: { path: PropertyKey[]; message: string }[] } }) =>
   Object.fromEntries((r.error?.issues ?? []).map((i) => [i.path.join('.'), i.message]));
 
 describe('rich text allow-list (same rule as the server)', () => {

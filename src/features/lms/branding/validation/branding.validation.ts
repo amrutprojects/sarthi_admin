@@ -84,7 +84,7 @@ export const brandingFormSchema = (ctx: BrandingFormContext) =>
         issue.addIssue({ code: 'custom', message: 'Enter a valid phone number.' });
       }
     }),
-    support_hours: z.record(z.string().refine((v) => v.trim().length <= SUPPORT_HOURS_MAX, 'Shorten the text.')),
+    support_hours: z.record(z.string(), z.string().refine((v) => v.trim().length <= SUPPORT_HOURS_MAX, 'Shorten the text.')),
     languages: z.array(z.string()).superRefine((codes, issue) => {
       if (!codes.length) issue.addIssue({ code: 'custom', message: 'Keep at least the default language.' });
       else if (new Set(codes).size !== codes.length) issue.addIssue({ code: 'custom', message: 'Each language can be selected only once' });

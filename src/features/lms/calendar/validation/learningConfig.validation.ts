@@ -65,7 +65,7 @@ export function configValueOf(row: ApiLearningConfigValue, v: ConfigFormValues):
   }
 }
 
-const issue = (ctx: z.RefinementCtx, path: (string | number)[], message: string) => ctx.addIssue({ code: z.ZodIssueCode.custom, path, message });
+const issue = (ctx: z.RefinementCtx, path: (string | number)[], message: string) => ctx.addIssue({ code: 'custom', path, message });
 
 const wholeAtLeast = (raw: string, min: number) => /^\d+$/.test(raw.trim()) && Number.isSafeInteger(Number(raw.trim())) && Number(raw.trim()) >= min;
 

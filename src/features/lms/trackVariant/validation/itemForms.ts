@@ -31,7 +31,7 @@ export interface ItemFormConfig {
   submitLabel: string;
   intro?: string;
   fields: FieldDef[];
-  schema: z.ZodTypeAny;
+  schema: z.ZodType<ItemFormValues, ItemFormValues>;
   defaults: ItemFormValues;
   payload: (values: ItemFormValues) => object;
 }

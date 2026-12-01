@@ -162,7 +162,7 @@ export function courseDescriptionError(raw: string): string | undefined {
 }
 
 const issue = (ctx: z.RefinementCtx, message: string | undefined) => {
-  if (message) ctx.addIssue({ code: z.ZodIssueCode.custom, message });
+  if (message) ctx.addIssue({ code: 'custom', message });
 };
 
 /*
