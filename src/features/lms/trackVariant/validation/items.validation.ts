@@ -15,7 +15,7 @@ import { optionalRichText, optionalText, type TrackVariantShape } from './trackV
  */
 
 const issue = (ctx: z.RefinementCtx, message: string, path: (string | number)[] = []) =>
-  ctx.addIssue({ code: z.ZodIssueCode.custom, message, path });
+  ctx.addIssue({ code: 'custom', message, path });
 
 const blankToNull = (raw: string): string | null => (raw.trim() ? raw.trim() : null);
 const numberOrNull = (raw: string): number | null => (raw.trim() ? Number(raw.trim()) : null);

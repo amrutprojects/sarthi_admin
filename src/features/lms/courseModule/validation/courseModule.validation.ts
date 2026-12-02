@@ -24,14 +24,14 @@ export const COURSE_MESSAGE = 'Select a course.';
 
 /* F-LMS-07-01: 1, 2, 3 or 4. */
 export const moduleNumberRule = z.coerce
-  .number({ invalid_type_error: MODULE_NUMBER_MESSAGE })
+  .number({ error: MODULE_NUMBER_MESSAGE })
   .int(MODULE_NUMBER_MESSAGE)
   .refine((n) => (MODULE_NUMBERS as readonly number[]).includes(n), MODULE_NUMBER_MESSAGE);
 
 /* F-LMS-07-02: 3–160 characters (counted as PostgreSQL does), trimmed with inner whitespace collapsed, plain text. */
 const MODULE_TITLE = 'Enter a module title.';
 export const moduleTitleRule = z
-  .string({ required_error: MODULE_TITLE, invalid_type_error: MODULE_TITLE })
+  .string({ error: MODULE_TITLE })
   .trim()
   .transform((s) => s.replace(/\s+/g, ' '))
   .pipe(
@@ -53,7 +53,7 @@ const hoursRule = (message: string) =>
   z.preprocess(
     blankToNull,
     z
-      .number({ invalid_type_error: message })
+      .number({ error: message })
       .positive(message)
       .max(9999.99, 'Enter at most 9999.99 hours.')
       .refine((v) => Math.abs(v * 100 - Math.round(v * 100)) < 1e-6, 'Use at most 2 decimal places, for example 12.5.')
@@ -63,7 +63,7 @@ const hoursRule = (message: string) =>
 
 /* F-LMS-07-07: sessions and session hours are integers > 0. */
 const countRule = (message: string) =>
-  z.preprocess(blankToNull, z.number({ invalid_type_error: message }).int(message).positive(message).max(9999, 'Enter at most 9999.').nullable().optional());
+  z.preprocess(blankToNull, z.number({ error: message }).int(message).positive(message).max(9999, 'Enter at most 9999.').nullable().optional());
 
 /* F-LMS-07-05: ≤ 120 characters (optionalText(120)). */
 export const syllabusRefRule = z.preprocess(blankToNull, z.string().trim().max(120, 'The syllabus reference must be at most 120 characters. Shorten it.').nullable().optional());
@@ -73,7 +73,7 @@ export const reasonRule = z.string().trim().min(1, 'Enter a reason.').max(500, '
 
 /* POST /prescribed: the syllabus reference stored on every module created (required with core hours). */
 export const prescribedSyllabusRefRule = z
-  .string({ required_error: 'Enter the syllabus reference.', invalid_type_error: 'Enter the syllabus reference.' })
+  .string({ error: 'Enter the syllabus reference.' })
   .trim()
   .min(1, 'Enter the syllabus reference.')
   .max(120, 'The syllabus reference must be at most 120 characters. Shorten it.');
@@ -325,7 +325,7 @@ export function coreHoursChanged(v: Pick<CourseModuleFormValues, 'coreHours'>, c
   return ((r.data as number | null | undefined) ?? null) !== (ctx.savedCoreHours ?? null);
 }
 
-const issue = (zctx: z.RefinementCtx, path: string, message: string) => zctx.addIssue({ code: z.ZodIssueCode.custom, path: [path], message });
+const issue = (zctx: z.RefinementCtx, path: string, message: string) => zctx.addIssue({ code: 'custom', path: [path], message });
 
 /* The React Hook Form schema: the values stay strings; every rule above is reported on its field. */
 export const courseModuleFormSchema = (ctx: CourseModuleFormContext) =>

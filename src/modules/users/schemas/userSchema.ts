@@ -16,7 +16,7 @@ export const passwordRule = z
 const base = {
   name: z.string().trim().min(1, 'Full name is required').max(150, 'Full name is too long'),
   email: z.string().trim().min(1, 'Email is required').email('Enter a valid email address').max(255),
-  roleIds: z.array(z.string().uuid()),
+  roleIds: z.array(z.guid()),
 };
 
 export const createUserSchema = z.object({ ...base, password: passwordRule });

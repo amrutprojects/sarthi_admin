@@ -222,7 +222,7 @@ export const updateFormFieldPayload = (
 
 /* ---------------------------------------------------------------- schema ---------------------------------------------------------------- */
 
-const issue = (ctx: z.RefinementCtx, path: (string | number)[], message: string) => ctx.addIssue({ code: z.ZodIssueCode.custom, path, message });
+const issue = (ctx: z.RefinementCtx, path: (string | number)[], message: string) => ctx.addIssue({ code: 'custom', path, message });
 
 const WHOLE = /^-?\d+$/;
 
@@ -333,7 +333,7 @@ export const formFieldSchema = ({ mode, isCustom, requiredStages, sensitivities 
       fieldCode: z.string(),
       label: z.string(),
       helpText: z.string(),
-      translations: z.record(translationSchema),
+      translations: z.record(z.string(), translationSchema),
       customSection: z.boolean(),
       sectionCode: z.string(),
       sortOrder: z.string(),

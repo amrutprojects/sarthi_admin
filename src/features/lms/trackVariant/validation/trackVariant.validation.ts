@@ -46,7 +46,7 @@ export const trackVariantFormFrom = (v: ApiTrackVariant): TrackVariantFormValues
   isActive: v.isActive,
 });
 
-const issue = (ctx: z.RefinementCtx, message: string) => ctx.addIssue({ code: z.ZodIssueCode.custom, message });
+const issue = (ctx: z.RefinementCtx, message: string) => ctx.addIssue({ code: 'custom', message });
 
 const blankToNull = (raw: string): string | null => (raw.trim() ? raw.trim() : null);
 const countOrNull = (raw: string): number | null => (raw.trim() ? Number(raw.trim()) : null);

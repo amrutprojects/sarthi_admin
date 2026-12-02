@@ -70,7 +70,7 @@ export const normalizeCalendarForm = (v: CalendarFormValues): CreateLmsCalendarI
 
 export type CalendarPayload = ReturnType<typeof normalizeCalendarForm>;
 
-const issue = (ctx: z.RefinementCtx, path: (string | number)[], message: string) => ctx.addIssue({ code: z.ZodIssueCode.custom, path, message });
+const issue = (ctx: z.RefinementCtx, path: (string | number)[], message: string) => ctx.addIssue({ code: 'custom', path, message });
 
 const dateField = (missing: string) =>
   z.string().superRefine((v, ctx) => {

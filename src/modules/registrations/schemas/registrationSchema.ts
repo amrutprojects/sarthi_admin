@@ -59,7 +59,7 @@ export const basicSchema = z.object({
   email: text('Email', 254).email('Email address is not valid'),
   date_of_birth: z.string().superRefine((v, ctx) => {
     const issue = dobIssue(v);
-    if (issue) ctx.addIssue({ code: z.ZodIssueCode.custom, message: issue });
+    if (issue) ctx.addIssue({ code: 'custom', message: issue });
   }),
   current_address: text('Current address', 500),
   aadhaar_number: text('Aadhaar number', 20).refine((v) => {
@@ -92,20 +92,21 @@ export const mainSchema = z.object({
  */
 export const BARCODE_RE = /^\d{18}$/;
 const barcodeMap = z.record(
+  z.string(),
   z
     .string()
     .trim()
     .refine((v) => v === '' || BARCODE_RE.test(v), 'Barcode must be exactly 18 digits (numbers only, no spaces, letters or symbols)'),
 );
 
-export const registrationFormSchema = basicSchema.merge(mainSchema).extend({
+export const registrationFormSchema = basicSchema.extend(mainSchema.shape).extend({
   barcodes: barcodeMap,
-  declaration_accepted: z.literal(true, { errorMap: () => ({ message: 'The declaration must be accepted' }) }),
+  declaration_accepted: z.literal(true, { error: 'The declaration must be accepted' }),
 });
 
 export type RegistrationFormValues = z.input<typeof registrationFormSchema>;
 /* Editing a student: all three steps; the declaration is not asked again. */
-export const editFormSchema = basicSchema.merge(mainSchema).extend({
+export const editFormSchema = basicSchema.extend(mainSchema.shape).extend({
   barcodes: barcodeMap,
 });
 export const STEP_FIELDS = [Object.keys(basicSchema.shape), Object.keys(mainSchema.shape)] as const;
