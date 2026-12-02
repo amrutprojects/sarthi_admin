@@ -2,11 +2,13 @@ import { useEffect } from 'react';
 import { PageHead, Card, LinkButton, Badge, Callout, NO_VALUE, NoData, NoDataLabel, fmt, useGo } from '../../../components/ui';
 import { Funnel } from '../../../components/charts';
 import { asOfLabel, studentListLink, useStudentSummary, type StudentSummary } from '../../students';
+import { LmsEnrolmentStages } from '../../lms-live';
 
 /*
- * Only the register stages (Registration to Batch allocation) have a live source. Mobilization stages before
- * registration and training stages after enrollment have none yet (user decision 24 Nov 2026): they are named
- * with "No data yet", never given sample counts.
+ * The register stages (Registration to Batch allocation) come from the student register; the training stages after
+ * enrollment (active, in progress, completed, certificate eligible, certified, at risk) from the LMS (GET
+ * /lms-reads/learners, while "Show live LMS data" is on). Mobilization stages before registration, documents and
+ * assessment have no source yet (user decision 24 Nov 2026): they are named with "No data yet", never given sample counts.
  */
 interface Stage {
   l: string;
@@ -25,19 +27,8 @@ const LIVE_TILES: { l: string; v: (t: StudentSummary['totals']) => number; bucke
   { l: 'Inactive', v: (t) => t.inactive, tone: 'grey' },
 ];
 
-/* Lifecycle stages with no live source yet. */
-const NO_SOURCE_STAGES = [
-  'Awareness (reach)',
-  'Engagement',
-  'Website visits',
-  'Enquiry',
-  'Lead',
-  'Documents submitted',
-  'Training',
-  'Assessment',
-  'Completion',
-  'Certification',
-];
+/* Lifecycle stages with no live source yet (training, completion and certification are counted by the LMS). */
+const NO_SOURCE_STAGES = ['Awareness (reach)', 'Engagement', 'Website visits', 'Enquiry', 'Lead', 'Documents submitted', 'Assessment'];
 
 export default function LifecyclePage() {
   const go = useGo();
@@ -102,6 +93,10 @@ export default function LifecyclePage() {
         </div>
       </Card>
 
+      <div className="mt14">
+        <LmsEnrolmentStages />
+      </div>
+
       <div className="grid g-2-1 mb14 mt14">
         <Card title="Register funnel" sub={'Live' + (asOf ? ' ' + asOf : '')}>
           <Funnel stages={stages} />
@@ -137,7 +132,7 @@ export default function LifecyclePage() {
       </div>
 
       <div className="grid g2">
-        <Card title="Other lifecycle stages" sub="Mobilization before registration; training after enrollment" flush>
+        <Card title="Other lifecycle stages" sub="Mobilization before registration; documents; assessment" flush>
           <div className="list" data-testid="no-source-stages">
             {NO_SOURCE_STAGES.map((l) => (
               <div key={l} className="list-row">

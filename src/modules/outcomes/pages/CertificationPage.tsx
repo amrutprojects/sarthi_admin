@@ -1,10 +1,12 @@
-import { useEffect } from 'react';
-import { NotAvailablePage } from '../../../components/ui';
+import { LiveCertificationPage, LiveOnlyPage } from '../../lms-live';
 
-/* No live source yet: the old screen showed an invented sample dataset (user decision 24 Nov 2026: no invented figures). */
+/* Course-completion certificates per learner, read live from the LMS (key scope learners.read). */
 export default function CertificationPage() {
-  useEffect(() => {
-    document.title = 'Certification — AMRUT × SUMAGO Admin';
-  }, []);
-  return <NotAvailablePage crumbs={[{ l: 'Dashboard', link: '#/dashboard' }, { l: 'Certification' }]} title="Certification" />;
+  return (
+    <LiveOnlyPage
+      title="Certification"
+      crumbs={[{ l: 'Dashboard', link: '#/dashboard' }, { l: 'Certification' }]}
+      live={<LiveCertificationPage />}
+    />
+  );
 }

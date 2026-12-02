@@ -68,6 +68,7 @@ export function LiveBatchesPage() {
       columns={batchColumns}
       search={['code', 'centreName', 'courseCode']}
       exportName="lms-batches"
+      rowLink={(b) => (b.code ? `#/batches/${encodeURIComponent(b.code)}` : null)}
     />
   );
 }
@@ -196,6 +197,7 @@ export function LiveTrainersPage() {
       columns={trainerColumns}
       search={['code', 'displayName']}
       exportName="lms-trainers"
+      rowLink={(t) => (t.code ? `#/trainers/${encodeURIComponent(t.code)}` : null)}
     />
   );
 }

@@ -1,17 +1,14 @@
-import { useEffect } from 'react';
 import { useParams } from 'react-router-dom';
-import { NotAvailablePage } from '../../../components/ui';
+import { LiveOnlyPage, LiveTrainerDetailPage } from '../../lms-live';
 
-/* No live source yet: the old screen showed an invented sample dataset (user decision 24 Nov 2026: no invented figures). */
+/* One trainer, read live from the LMS (GET /lms-reads/trainers/:trainerCode). Live data off: says so, reads nothing. */
 export default function TrainerDetailPage() {
   const { id = '' } = useParams();
-  useEffect(() => {
-    document.title = 'Trainer — AMRUT × SUMAGO Admin';
-  }, []);
   return (
-    <NotAvailablePage
-      crumbs={[{ l: 'Dashboard', link: '#/dashboard' }, { l: 'Trainers', link: '#/trainers' }, { l: id || 'Trainer' }]}
+    <LiveOnlyPage
       title="Trainer"
+      crumbs={[{ l: 'Dashboard', link: '#/dashboard' }, { l: 'Trainers', link: '#/trainers' }, { l: id || 'Trainer' }]}
+      live={<LiveTrainerDetailPage trainerCode={id} />}
     />
   );
 }

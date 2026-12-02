@@ -48,6 +48,8 @@ export const ERROR_MESSAGES: Readonly<Record<string, string>> = {
   LMS_RATE_LIMITED: 'The LMS is busy. Wait a minute and try again.',
   LMS_KEY_REJECTED:
     'The LMS did not accept the connection from this panel. Ask your system administrator to check the LMS connection settings.',
+  LMS_SCOPE_MISSING:
+    'The LMS key of this panel lacks a scope this screen needs. Ask the LMS administrator to add it to the Amrut tenant key.',
   LMS_NOT_FOUND: 'The LMS has no data for this item. It may not be published yet. Check it in the LMS and try again.',
   LMS_QUERY_REJECTED: 'The LMS could not answer this search. Change the filters and try again.',
   LMS_BAD_ANSWER: `The LMS sent an answer this panel could not read. ${TRY_LATER}`,

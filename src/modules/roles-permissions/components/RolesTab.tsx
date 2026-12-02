@@ -12,14 +12,12 @@ import { Can, WEBSITE_ADMIN_ROLE, WEBSITE_MENUS, useCan } from '../../auth';
 import { useAuth } from '../../auth';
 import { ROLE_PLATFORM_LABEL, permissionsApi, rolesApi, type ApiPermission, type ApiRole, type RolePlatform } from '../services/rbacApi';
 import PermissionMatrix from './PermissionMatrix';
-import LmsMenusDrawer from './LmsMenusDrawer';
 import { ConfirmModal, LoadState, useAction, useApiData } from '../../../components/feedback/apiFeedback';
 
 type Dialog =
   | { type: 'create' }
   | { type: 'edit'; role: ApiRole }
   | { type: 'permissions'; role: ApiRole }
-  | { type: 'lms'; role: ApiRole }
   | { type: 'delete'; role: ApiRole };
 
 const PROTECTED = 'SUPER_ADMIN';
@@ -113,9 +111,12 @@ export default function RolesTab() {
         return (
           <div className="f gp4 wrap">
             {r.platform === 'LMS' ? (
-              <button type="button" className="btn xs" onClick={() => setDialog({ type: 'lms', role: r })}>
-                {can('assignPermissions') ? 'LMS menus' : 'View LMS menus'}
-              </button>
+              <span
+                className="muted fs11"
+                title="LMS menus went with the shared LMS sign-in, which was removed. Make it an Admin Panel role to give it permissions."
+              >
+                Grants nothing
+              </span>
             ) : (
               <button type="button" className="btn xs" onClick={() => setDialog({ type: 'permissions', role: r })}>
                 {can('assignPermissions') && !locked ? 'Permissions' : 'View permissions'}
@@ -197,7 +198,6 @@ export default function RolesTab() {
           onSaved={reload}
         />
       )}
-      {dialog?.type === 'lms' && <LmsMenusDrawer role={dialog.role} editable={can('assignPermissions')} onClose={close} onSaved={reload} />}
       {dialog?.type === 'delete' && (
         <ConfirmModal
           title="Delete role"
@@ -293,25 +293,22 @@ function RoleFormModal({ role, onClose, onSaved }: { role?: ApiRole; onClose: ()
             onChange={(e) => setPlatform(e.target.value as RolePlatform)}
           >
             <option value="ADMIN">Admin Panel role — Admin Panel menus and permissions</option>
-            <option value="LMS">LMS role — LMS menus only (sign-in to the LMS)</option>
+            {/* Only an existing LMS role keeps the option, so it can be made an Admin Panel role. */}
+            {role?.platform === 'LMS' ? <option value="LMS">LMS role — grants nothing (shared LMS sign-in removed)</option> : null}
           </select>
           <div className="hint">
-            {editing
-              ? 'A role can change application only after its permissions (or LMS menus) are cleared.'
-              : 'An LMS role never opens Admin Panel menus; an Admin Panel role never opens LMS menus.'}
+            {role?.platform === 'LMS'
+              ? 'LMS menus went with the shared LMS sign-in, which was removed. Make this an Admin Panel role to give it permissions.'
+              : editing
+                ? 'A role can change application only after its permissions are cleared.'
+                : 'Admin Panel roles open Admin Panel menus.'}
           </div>
         </div>
         <div className="fld mt10">
           <label htmlFor="rf-desc">Description</label>
           <textarea className="inp" id="rf-desc" rows={3} value={description} onChange={(e) => setDescription(e.target.value)} />
         </div>
-        {!editing ? (
-          <div className="hint mt10">
-            {platform === 'LMS'
-              ? 'Tick its LMS menus after creating the role, from its LMS menus button.'
-              : 'Add permissions after creating the role, from its Permissions button.'}
-          </div>
-        ) : null}
+        {!editing ? <div className="hint mt10">Add permissions after creating the role, from its Permissions button.</div> : null}
       </form>
     </Modal>
   );

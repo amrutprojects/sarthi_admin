@@ -1,10 +1,12 @@
-import { useEffect } from 'react';
-import { NotAvailablePage } from '../../../components/ui';
+import { LiveAssessmentsPage, LiveOnlyPage } from '../../lms-live';
 
-/* No live source yet: the old screen showed an invented sample dataset (user decision 24 Nov 2026: no invented figures). */
+/* Assessment results per learner and module, read live from the LMS (key scope learners.read). No score, no pass / fail. */
 export default function AssessmentsPage() {
-  useEffect(() => {
-    document.title = 'Assessments — AMRUT × SUMAGO Admin';
-  }, []);
-  return <NotAvailablePage crumbs={[{ l: 'Dashboard', link: '#/dashboard' }, { l: 'Assessments' }]} title="Assessment Dashboard" />;
+  return (
+    <LiveOnlyPage
+      title="Assessment Dashboard"
+      crumbs={[{ l: 'Dashboard', link: '#/dashboard' }, { l: 'Assessments' }]}
+      live={<LiveAssessmentsPage />}
+    />
+  );
 }

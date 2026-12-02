@@ -37,3 +37,18 @@ Full note (setting, master switch, API, tests, what stays for later): amrut-kala
   round (`modules/auth/permissions.ts`, `hiddenMenusOf`).
 - A 404 of the LMS is an empty state; any other failure is shown as an error, as on every live screen.
 - The registration form's tracks come from `GET /student-registrations/tracks`; the built-in list is only the fallback.
+- MT-66 screens (2 Dec 2026; amrut-kalash-api `/lms-reads`, lms-api tenant-api.md §2b): Batch detail
+  (`/batches/:batchCode`), Trainer detail (`/trainers/:trainerCode`), Trainer ToT (`/tot`), Student Progress (`/progress`,
+  one learner with `?student=` → `/learner-progress`), At-Risk Engine (`/learners`, at-risk filter on by default),
+  Assessments (`/assessment-results`: attempts and competency bands, no score or pass / fail), Certification
+  (`/certificates`), and the Lifecycle "Training stages" card (totals of one-row `/learners` pages per enrolment status).
+  Live-only screens (`LiveOnlyPage`): off = "Live LMS data is switched off", no read. Server-paged tables
+  (`LivePagedPage` / `LivePagedTable` on `ServerTable`, 50 rows a page) with the API's own filters; a value the LMS does
+  not report is "—", never 0. Learner rows show the name and register code from Amrut's register (`registerMatch:
+  MATCHED`), else the LMS learner code with "Not in the student register" or, for users without the register's rights,
+  "Name shown to student register users only". A key without the read's scope (`LMS_SCOPE_MISSING`) names the scope.
+  The Dashboard "Assessed" tile stays "No data yet": no LMS read gives a count of assessed learners. Tests:
+  `tests/mt66-live-screens.test.tsx`, `src/modules/candidates/tests/LifecyclePage.test.tsx`.
+- Removed (2 Dec 2026): the "LMS menus" drawer of LMS roles (`/lms-access/*`), because the LMS retired the shared
+  sign-in it fed. New roles are Admin Panel roles only; an existing LMS role shows "Grants nothing" and can be made an
+  Admin Panel role.
