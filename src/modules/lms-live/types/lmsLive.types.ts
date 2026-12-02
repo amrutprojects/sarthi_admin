@@ -189,6 +189,7 @@ export interface LmsTrainer {
 
 export type AttendanceGroupBy = 'district' | 'division' | 'centre' | 'batch';
 export interface LmsAttendanceRow {
+  /* The group's code; for the day trend (groupBy=day) the day, YYYY-MM-DD. */
   code: string;
   batches: number;
   sessionsHeld: number;
@@ -196,9 +197,10 @@ export interface LmsAttendanceRow {
   late: number;
   absent: number;
   excused: number;
-  selfCheckIns: number;
-  geoCheckIns: number;
-  selfies: number;
+  /* How the marks were made: null while the LMS hides it (REPORTS_HIDE_MARK_SOURCE). Hidden is not zero: shown as "—". */
+  selfCheckIns: number | null;
+  geoCheckIns: number | null;
+  selfies: number | null;
   groupPhotos: number;
 }
 export interface LmsAttendance {
@@ -206,4 +208,27 @@ export interface LmsAttendance {
   dateFrom: string | null;
   dateTo: string | null;
   items: LmsAttendanceRow[];
+}
+
+/*
+ * GET /lms-reads/summary (lms-api GET /tenant/v1/summary): counts over the tenant's entities. `learners`, `batches` and
+ * `outcomes` are open-ended on the LMS side (keys camelCased by the Panel API), so a figure is read with `summaryCount`
+ * and may be missing (null), never assumed. Keys the LMS sends today: learners { enrolled, pendingActivation, active,
+ * completed, suspended, withdrawn }, batches { total, planned, active, completed, cancelled }, outcomes
+ * { completionsApproved, certificatesIssued, certificatesRevoked }.
+ */
+export interface LmsSummary {
+  tenant: { code: string; name: string } | null;
+  entity: { code: string; name: string } | null;
+  entities: { code: string; name: string }[];
+  generatedAt: Ts;
+  learners: Record<string, unknown>;
+  batches: Record<string, unknown>;
+  centresActive: number;
+  trainersActive: number;
+  attendance: { sessionsScheduled: number; recordsMarked: number; attended: number; attendancePercent: number | null };
+  outcomes: Record<string, unknown>;
+  byCentre: Record<string, unknown>[];
+  byTrack: Record<string, unknown>[];
+  byBatch: Record<string, unknown>[];
 }

@@ -4,6 +4,8 @@ import { Route, Routes, useLocation } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { renderWithProviders } from '../../../../tests/test-utils';
 import { summaryFixture } from '../../../../tests/fixtures/studentSummary';
+import { liveDataOff, liveDataOn, lmsSummaryFixture } from '../../../../tests/fixtures/lmsSummary';
+import { lmsLiveApi } from '../../lms-live';
 import { ApiError } from '../../../services/api-client';
 import { useUiStore } from '../../../store/ui.store';
 import { monthLabel, studentApi, studentListLink, topCentres, trackItems } from '../../students';
@@ -27,6 +29,9 @@ const goLinks = (container: HTMLElement) => Array.from(container.querySelectorAl
 
 beforeEach(() => {
   useUiStore.setState({ pageState: {} });
+  /* "Show live LMS data" is off unless a test switches it on. */
+  vi.spyOn(lmsLiveApi, 'state').mockResolvedValue(liveDataOff());
+  vi.spyOn(lmsLiveApi, 'summary').mockResolvedValue(lmsSummaryFixture());
 });
 
 describe('DashboardPage — live student figures', () => {
@@ -56,10 +61,17 @@ describe('DashboardPage — live student figures', () => {
     vi.spyOn(studentApi, 'summary').mockResolvedValue(summaryFixture());
     renderPage();
     await waitFor(() => expect(within(tile('Applications')).getByText('15,000')).toBeInTheDocument());
-    for (const l of ['Total Target', 'Training Active', 'Completed', 'Assessed', 'Certified']) {
+    for (const l of ['Total Target', 'Assessed']) {
       expect(within(tile(l)).getByText('—')).toBeInTheDocument();
       expect(within(tile(l)).getByTestId('no-data')).toHaveTextContent('No data yet');
     }
+    /* Live LMS data off: the LMS tiles say so, and the LMS is not read. */
+    for (const l of ['Training Active', 'Completed', 'Certified']) {
+      expect(await within(tile(l)).findByTestId('no-data')).toHaveTextContent('Live LMS data is off');
+      expect(within(tile(l)).getByText('—')).toBeInTheDocument();
+    }
+    expect(screen.getByTestId('lms-summary-source')).toHaveTextContent(/Live LMS data is switched off/);
+    expect(lmsLiveApi.summary).not.toHaveBeenCalled();
     for (const title of [
       'Programme progress against target',
       'Critical attention',
@@ -167,6 +179,55 @@ describe('DashboardPage — live student figures', () => {
     spy.mockResolvedValue(summaryFixture());
     await userEvent.click(screen.getByRole('button', { name: 'Retry' }));
     await waitFor(() => expect(within(tile('Applications')).getByText('15,000')).toBeInTheDocument());
+  });
+});
+
+describe('DashboardPage — LMS figures (live data on)', () => {
+  beforeEach(() => {
+    vi.spyOn(lmsLiveApi, 'state').mockResolvedValue(liveDataOn());
+    vi.spyOn(studentApi, 'summary').mockResolvedValue(summaryFixture());
+  });
+
+  it('fills Training Active, Completed and Certified from the LMS summary, labelled as from the LMS', async () => {
+    renderPage();
+    await waitFor(() => expect(within(tile('Training Active')).getByText('987')).toBeInTheDocument());
+    expect(within(tile('Training Active')).getByText('of 1,210 enrolled in the LMS')).toBeInTheDocument();
+    expect(within(tile('Completed')).getByText('203')).toBeInTheDocument();
+    expect(within(tile('Completed')).getByText('196 completions approved')).toBeInTheDocument();
+    expect(within(tile('Certified')).getByText('181')).toBeInTheDocument();
+    expect(tile('Certified')).toHaveAttribute('title', expect.stringMatching(/^From the LMS, fetched /));
+    const source = screen.getByTestId('lms-summary-source');
+    expect(source).toHaveTextContent('Live from LMS');
+    expect(source).toHaveTextContent('Training Active, Completed and Certified are from the LMS.');
+    /* Still no source for these two. */
+    for (const l of ['Total Target', 'Assessed']) expect(within(tile(l)).getByTestId('no-data')).toHaveTextContent('No data yet');
+    expect(lmsLiveApi.summary).toHaveBeenCalledTimes(1);
+  });
+
+  it('says "not reported" instead of 0 for a figure the LMS does not send', async () => {
+    vi.mocked(lmsLiveApi.summary).mockResolvedValue(lmsSummaryFixture({ outcomes: {} }));
+    renderPage();
+    await waitFor(() => expect(within(tile('Training Active')).getByText('987')).toBeInTheDocument());
+    expect(within(tile('Certified')).getByText('—')).toBeInTheDocument();
+    expect(within(tile('Certified')).getByTestId('no-data')).toHaveTextContent('Not reported by the LMS');
+    expect(within(tile('Completed')).getByText('Learners who completed')).toBeInTheDocument();
+  });
+
+  it('notes that the LMS figures are for all districts when a district is picked', async () => {
+    renderPage();
+    await userEvent.selectOptions(screen.getByLabelText('District'), 'PUN');
+    expect(await screen.findByText(/all districts: the LMS summary has no district filter/)).toBeInTheDocument();
+  });
+
+  it('shows the LMS error with Retry and "—" in the LMS tiles', async () => {
+    const spy = vi.mocked(lmsLiveApi.summary).mockRejectedValue(new ApiError('The LMS did not answer in time.', 504, 'LMS_TIMEOUT'));
+    renderPage();
+    expect(await screen.findByText('Live LMS data could not be loaded')).toBeInTheDocument();
+    expect(within(tile('Training Active')).getByTestId('no-data')).toHaveTextContent('Could not load from the LMS');
+    spy.mockResolvedValue(lmsSummaryFixture());
+    const alert = screen.getByRole('alert');
+    await userEvent.click(within(alert).getByRole('button', { name: 'Retry' }));
+    await waitFor(() => expect(within(tile('Training Active')).getByText('987')).toBeInTheDocument());
   });
 });
 

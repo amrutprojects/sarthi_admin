@@ -1,5 +1,7 @@
+import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
-import { Badge, GenBadge, ModeTag, fmt } from '../../../components/ui';
+import { Badge, Card, EmptyState, GenBadge, ModeTag, NO_VALUE, fmt } from '../../../components/ui';
+import { LineChart } from '../../../components/charts';
 import type { Column } from '../../../components/tables/DataTable';
 import { lmsLiveKeys } from '../hooks/useLiveData';
 import { lmsLiveApi } from '../services/lmsLiveApi';
@@ -16,7 +18,8 @@ import type {
 } from '../types/lmsLive.types';
 import { fetchedAtLabel } from '../utils/format';
 import { matchesDeliveryMode } from '../../../utils/deliveryMode';
-import { LiveListPage } from '../components/LiveListPage';
+import { LiveError, LiveListPage } from '../components/LiveListPage';
+import { dayTrend } from '../utils/attendanceTrend';
 
 /*
  * The live versions of the Panel's LMS screens (G-2): each shows one live answer of /api/v1/lms-reads in the screen's
@@ -308,8 +311,9 @@ export function LiveAttendancePage() {
       exportVal: (r) => pct(r) ?? '',
       render: (r) => (pct(r) === null ? '—' : `${pct(r)}%`),
     },
-    { k: 'geoCheckIns', l: 'Geo check-ins', align: 'right' },
-    { k: 'selfies', l: 'Selfies', align: 'right' },
+    markSourceColumn('selfCheckIns', 'Self check-ins'),
+    markSourceColumn('geoCheckIns', 'Geo check-ins'),
+    markSourceColumn('selfies', 'Selfies'),
   ];
   return (
     <LiveListPage
@@ -323,18 +327,67 @@ export function LiveAttendancePage() {
       search={['code']}
       exportName={`lms-attendance-${groupBy}`}
       toolbar={
-        <div className="fld mb14" style={{ maxWidth: 240 }}>
-          <label htmlFor="live-att-group">Group by</label>
-          <select id="live-att-group" className="inp" value={groupBy} onChange={(e) => setGroupBy(e.target.value as AttendanceGroupBy)}>
-            {GROUPS.map(([g, l]) => (
-              <option key={g} value={g}>
-                {l}
-              </option>
-            ))}
-          </select>
-        </div>
+        <>
+          <AttendanceDayTrend />
+          <div className="fld mb14" style={{ maxWidth: 240 }}>
+            <label htmlFor="live-att-group">Group by</label>
+            <select id="live-att-group" className="inp" value={groupBy} onChange={(e) => setGroupBy(e.target.value as AttendanceGroupBy)}>
+              {GROUPS.map(([g, l]) => (
+                <option key={g} value={g}>
+                  {l}
+                </option>
+              ))}
+            </select>
+          </div>
+        </>
       }
-      note="Present + late over all marked records. A day-by-day trend needs an LMS read that is not built yet."
+      note="Attendance: present + late over all marked records. “—” under self check-ins, geo check-ins or selfies: the LMS does not share how marks were made."
     />
+  );
+}
+
+type MarkSourceKey = 'selfCheckIns' | 'geoCheckIns' | 'selfies';
+/* A count of how marks were made: "—" (not 0) while the LMS hides it; sorted below every shown count. */
+const markSourceColumn = (k: MarkSourceKey, l: string): Column<LmsAttendanceRow> => ({
+  k,
+  l,
+  align: 'right',
+  sortVal: (r) => r[k] ?? -1,
+  exportVal: (r) => r[k] ?? '',
+  render: (r) => (r[k] === null ? NO_VALUE : fmt(r[k])),
+});
+
+/* Day by day over the LMS's default period (the last 30 days): attended (present + late) and absent learners per day. */
+function AttendanceDayTrend() {
+  const q = useQuery({ queryKey: lmsLiveKeys.read('attendance', 'day'), queryFn: lmsLiveApi.attendanceByDay, retry: false });
+  const trend = q.data ? dayTrend(q.data.data) : null;
+  return (
+    <div className="mb14">
+      <Card
+        title="Attendance by day"
+        sub={
+          trend?.from && trend.to
+            ? `${date(trend.from)} to ${date(trend.to)} · from the LMS, fetched ${fetchedAtLabel(q.data?.fetchedAt ?? null)}`
+            : 'From the LMS'
+        }
+      >
+        {q.isPending ? (
+          <div className="skel" style={{ height: 220 }} aria-label="Loading the attendance trend" />
+        ) : q.isError ? (
+          <LiveError error={q.error} onRetry={() => void q.refetch()} />
+        ) : trend && trend.marked > 0 ? (
+          <LineChart
+            series={[
+              { l: 'Present or late', v: trend.attended, c: '#2E8B57' },
+              { l: 'Absent', v: trend.absent, c: '#C8651C' },
+            ]}
+            labels={trend.labels}
+            opts={{ height: 220 }}
+          />
+        ) : (
+          <EmptyState title="No attendance marked in this period" msg="The trend appears once trainers mark attendance in the LMS." />
+        )}
+      </Card>
+    </div>
   );
 }

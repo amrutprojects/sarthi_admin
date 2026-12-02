@@ -53,6 +53,25 @@ function mockByLevel() {
 }
 
 describe('AttendanceReportsPage', () => {
+  it('shows "—", not 0, for mark sources the LMS hides (REPORTS_HIDE_MARK_SOURCE)', async () => {
+    const hidden = { selfCheckIns: null, geoCheckIns: null, selfies: null };
+    vi.spyOn(attendanceReportsApi, 'report').mockResolvedValue(
+      report({
+        rows: [row(pune, counts(70, 10, 20, 0, hidden))],
+        totals: counts(70, 10, 20, 0, { ...hidden, groupPhotos: 3 }),
+      }),
+    );
+    renderWithProviders(<AttendanceReportsPage />);
+    expect(await screen.findByRole('button', { name: 'Pune' })).toBeInTheDocument();
+    const tile = (label: string) => screen.getByText(label, { selector: '.kpi-t' }).closest('.kpi') as HTMLElement;
+    for (const l of ['Self check-ins', 'Geo check-ins', 'Selfies']) expect(within(tile(l)).getByText('—')).toBeInTheDocument();
+    expect(within(tile('Group photos')).getByText('3')).toBeInTheDocument();
+    const cells = Array.from((screen.getByRole('button', { name: 'Pune' }).closest('tr') as HTMLElement).querySelectorAll('td')).map(
+      (td) => td.textContent,
+    );
+    expect(cells.slice(-4)).toEqual(['—', '—', '—', '2']);
+  });
+
   it('shows divisions with totals, percentages and evidence counts', async () => {
     mockByLevel();
     renderWithProviders(<AttendanceReportsPage />);

@@ -213,8 +213,35 @@ function fakeLiveReads() {
       ],
     }),
   );
+  /* groupBy=day: only days with a counted fact; this LMS hides how marks were made (REPORTS_HIDE_MARK_SOURCE). */
+  const day = (code: string, present: number, absent: number) => ({
+    code,
+    batches: 1,
+    sessionsHeld: 1,
+    present,
+    late: 1,
+    absent,
+    excused: 0,
+    selfCheckIns: null,
+    geoCheckIns: null,
+    selfies: null,
+    groupPhotos: 1,
+  });
+  vi.spyOn(lmsLiveApi, 'attendanceByDay').mockResolvedValue(
+    live({ groupBy: 'day', dateFrom: '2026-11-18', dateTo: '2026-11-21', items: [day('2026-11-18', 20, 3), day('2026-11-20', 18, 5)] }),
+  );
 }
-const READS = ['batches', 'centres', 'tracks', 'districts', 'trainers', 'sessions', 'liveSessions', 'attendance'] as const;
+const READS = [
+  'batches',
+  'centres',
+  'tracks',
+  'districts',
+  'trainers',
+  'sessions',
+  'liveSessions',
+  'attendance',
+  'attendanceByDay',
+] as const;
 
 /* Every G-2 screen: the local page's own title, the live view's distinctive row. */
 const SCREENS: [name: string, Page: ComponentType, liveText: string][] = [
@@ -377,6 +404,86 @@ describe('on: live from the LMS', () => {
     await screen.findByText('LMS-NAG');
     await userEvent.selectOptions(screen.getByLabelText('Group by'), 'centre');
     await waitFor(() => expect(lmsLiveApi.attendance).toHaveBeenLastCalledWith('centre'));
+    /* The day trend is one read, not repeated per grouping. */
+    expect(lmsLiveApi.attendanceByDay).toHaveBeenCalledTimes(1);
+  });
+
+  it('Attendance shows the self check-in column and "—" (not 0) for mark sources the LMS hides', async () => {
+    vi.spyOn(lmsLiveApi, 'state').mockResolvedValue(ON);
+    vi.mocked(lmsLiveApi.attendance).mockResolvedValue(
+      live({
+        groupBy: 'district',
+        dateFrom: null,
+        dateTo: null,
+        items: [
+          {
+            code: 'LMS-HID',
+            batches: 1,
+            sessionsHeld: 2,
+            present: 9,
+            late: 0,
+            absent: 1,
+            excused: 0,
+            selfCheckIns: null,
+            geoCheckIns: null,
+            selfies: null,
+            groupPhotos: 2,
+          },
+          {
+            code: 'LMS-SHO',
+            batches: 1,
+            sessionsHeld: 2,
+            present: 9,
+            late: 0,
+            absent: 1,
+            excused: 0,
+            selfCheckIns: 0,
+            geoCheckIns: 4,
+            selfies: 7,
+            groupPhotos: 2,
+          },
+        ],
+      }),
+    );
+    renderWithProviders(<AttendancePage />);
+    const hidden = (await screen.findByText('LMS-HID')).closest('tr') as HTMLElement;
+    const shown = screen.getByText('LMS-SHO').closest('tr') as HTMLElement;
+    const headers = screen.getAllByRole('columnheader').map((h) => h.textContent ?? '');
+    const col = (name: string) => headers.findIndex((h) => h.includes(name));
+    const cell = (row: HTMLElement, name: string) => row.querySelectorAll('td')[col(name)].textContent;
+    for (const name of ['Self check-ins', 'Geo check-ins', 'Selfies']) {
+      expect(col(name)).toBeGreaterThan(-1);
+      expect(cell(hidden, name)).toBe('—');
+    }
+    expect(cell(shown, 'Self check-ins')).toBe('0');
+    expect(cell(shown, 'Selfies')).toBe('7');
+    expect(screen.getByText(/the LMS does not share how marks were made/)).toBeInTheDocument();
+  });
+
+  it('Attendance draws the day trend from groupBy=day over every day of the period', async () => {
+    vi.spyOn(lmsLiveApi, 'state').mockResolvedValue(ON);
+    const { container } = renderWithProviders(<AttendancePage />);
+    const card = (await screen.findByText('Attendance by day')).closest('.card') as HTMLElement;
+    await waitFor(() => expect(card.querySelector('svg')).not.toBeNull());
+    expect(card).toHaveTextContent(/18 Nov 2026 to 21 Nov 2026/);
+    expect(card).toHaveTextContent('from the LMS, fetched');
+    /* Four days on the axis (19 and 21 Nov had nothing marked); the dots carry the LMS's counts. */
+    const titles = Array.from(card.querySelectorAll('circle title')).map((t) => t.textContent);
+    expect(titles).toEqual(
+      expect.arrayContaining(['Present or late - 18 Nov: 21', 'Present or late - 19 Nov: 0', 'Absent - 20 Nov: 5', 'Absent - 21 Nov: 0']),
+    );
+    expect(titles).toHaveLength(8);
+    expect(container).not.toHaveTextContent('needs an LMS read that is not built yet');
+  });
+
+  it('Attendance day trend: an LMS error is shown with Retry, the table still loads', async () => {
+    vi.spyOn(lmsLiveApi, 'state').mockResolvedValue(ON);
+    vi.mocked(lmsLiveApi.attendanceByDay).mockRejectedValue(new ApiError('LMS down', 503, 'LMS_UNAVAILABLE'));
+    renderWithProviders(<AttendancePage />);
+    expect(await screen.findByText('LMS-NAG')).toBeInTheDocument();
+    const card = (await screen.findByText('Attendance by day')).closest('.card') as HTMLElement;
+    expect(await within(card).findByText('Live LMS data could not be loaded')).toBeInTheDocument();
+    expect(within(card).getByRole('button', { name: 'Retry' })).toBeInTheDocument();
   });
 });
 

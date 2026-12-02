@@ -1,9 +1,23 @@
 import { useEffect } from 'react';
 import AS from '../../../legacy';
-import { PageHead, Card, Kpi, LinkButton, Callout, NoData, NoDataLabel, NO_VALUE, districtOptions, fmt } from '../../../components/ui';
+import {
+  PageHead,
+  Card,
+  Kpi,
+  KvList,
+  LinkButton,
+  Callout,
+  NoData,
+  NoDataLabel,
+  NO_DATA_TEXT,
+  NO_VALUE,
+  districtOptions,
+  fmt,
+} from '../../../components/ui';
 import { Heatmap } from '../../../components/charts';
 import Icon from '../../../components/ui/Icon';
 import { asOfLabel, centreIndex, centreCounts, pctOf, studentListLink, useStudentSummary } from '../../students';
+import { LmsKpi, LmsSummarySource, lmsFigures, useLmsSummary } from '../../lms-live';
 
 /* A KPI tile with no live source yet: label only, an honest "No data yet" in place of a figure. */
 const EmptyKpi = ({ label }: { label: string }) => <Kpi label={label} value={NO_VALUE} tone="" sub={<NoDataLabel />} />;
@@ -15,6 +29,9 @@ export default function ExecutivePage() {
 
   /* Live student figures (Applications / Eligible / Enrolled and the district heatmap). */
   const summary = useStudentSummary();
+  /* In training, Completed, Certified and the batch status: the LMS summary (read only while live data is on). */
+  const lms = useLmsSummary();
+  const lmsF = lms.data ? lmsFigures(lms.data) : null;
   const t = summary.data?.totals;
   const asOf = asOfLabel(summary.data?.asOf);
   const liveValue = (n: number | undefined): number | string => (summary.isPending ? '…' : summary.isError ? '—' : (n ?? 0));
@@ -26,7 +43,8 @@ export default function ExecutivePage() {
 
   function onRefresh() {
     void summary.refetch();
-    AS.ui.toast('Dashboard refreshed: live student figures reloaded.', 'ok');
+    if (lms.status === 'ok' || lms.status === 'error') lms.refetch();
+    AS.ui.toast('Dashboard refreshed: live figures reloaded.', 'ok');
   }
 
   return (
@@ -100,9 +118,20 @@ export default function ExecutivePage() {
         <Card title="Target vs achievement" sub="Programme to date · no programme target is recorded yet">
           <div className="grid g4">
             <EmptyKpi label="Target" />
-            <EmptyKpi label="In training" />
-            <EmptyKpi label="Completed" />
-            <EmptyKpi label="Certified" />
+            <LmsKpi label="In training" tone="b" summary={lms} pick={(x) => x.learnersActive} sub={() => 'Learners in training'} />
+            <LmsKpi
+              label="Completed"
+              tone="g"
+              summary={lms}
+              pick={(x) => x.learnersCompleted}
+              sub={(x) =>
+                x.completionsApproved === null ? 'Learners who completed' : fmt(x.completionsApproved) + ' completions approved'
+              }
+            />
+            <LmsKpi label="Certified" tone="g" summary={lms} pick={(x) => x.certificatesIssued} sub={() => 'Certificates issued'} />
+          </div>
+          <div className="mt10">
+            <LmsSummarySource summary={lms} figures="In training, Completed, Certified and the batch status" />
           </div>
         </Card>
       </div>
@@ -178,7 +207,7 @@ export default function ExecutivePage() {
             </LinkButton>
           }
         >
-          <NoData />
+          <BatchStatus status={lms.status} figures={lmsF} />
         </Card>
       </div>
 
@@ -205,5 +234,24 @@ export default function ExecutivePage() {
         </Card>
       </div>
     </div>
+  );
+}
+
+/* Batches per status from the LMS summary; "—" for a status the LMS does not send. */
+function BatchStatus({ status, figures: f }: { status: string; figures: ReturnType<typeof lmsFigures> | null }) {
+  if (status === 'pending') return <div className="skel" style={{ height: 120 }} aria-label="Loading LMS figures" />;
+  if (status === 'off') return <NoData msg={NO_DATA_TEXT.lmsOff} />;
+  if (!f) return <div className="muted fs12">Could not load the LMS figures.</div>;
+  const n = (v: number | null) => (v === null ? NO_VALUE : fmt(v));
+  return (
+    <KvList
+      pairs={[
+        ['Active', n(f.batchesActive)],
+        ['Planned', n(f.batchesPlanned)],
+        ['Completed', n(f.batchesCompleted)],
+        ['Cancelled', n(f.batchesCancelled)],
+        ['Total', n(f.batchesTotal)],
+      ]}
+    />
   );
 }

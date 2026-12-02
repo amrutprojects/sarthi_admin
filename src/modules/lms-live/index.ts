@@ -8,7 +8,10 @@ export { fetchedAtLabel } from './utils/format';
 export { LiveDataSettingCard } from './components/LiveDataSettingCard';
 export { LIVE_DATA_TEXT } from './utils/liveDataText';
 export { LiveError } from './components/LiveListPage';
-export { useLiveDataSource, useLiveDataState, useSetLiveData, lmsLiveKeys } from './hooks/useLiveData';
+export { useLiveDataSource, useLiveDataState, useSetLiveData, useLmsSummary, lmsLiveKeys } from './hooks/useLiveData';
+export type { LmsSummaryState } from './hooks/useLiveData';
+export { LmsKpi, LmsSummarySource } from './components/LmsSummary';
+export { LMS_SUMMARY_TEXT, lmsFigures, summaryCount, type LmsFigures } from './utils/summary';
 export {
   LiveAttendancePage,
   LiveBatchesPage,
@@ -21,4 +24,4 @@ export {
 } from './pages/LiveScreens';
 export { LiveOnlyPage } from './components/LiveOnlyPage';
 export { lmsLiveApi } from './services/lmsLiveApi';
-export type { LiveDataState, LiveResult } from './types/lmsLive.types';
+export type { LiveDataState, LiveResult, LmsSummary } from './types/lmsLive.types';

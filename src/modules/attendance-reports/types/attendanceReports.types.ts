@@ -16,9 +16,10 @@ export interface ReportCounts {
   excused: number;
   /* present + late + absent + excused: what the percentages are taken over. */
   marked: number;
-  selfCheckIns: number;
-  geoCheckIns: number;
-  selfies: number;
+  /* How the marks were made: null while the LMS hides it (REPORTS_HIDE_MARK_SOURCE); shown as "—", never as 0. */
+  selfCheckIns: number | null;
+  geoCheckIns: number | null;
+  selfies: number | null;
   groupPhotos: number;
   presentPercent: number | null;
   latePercent: number | null;

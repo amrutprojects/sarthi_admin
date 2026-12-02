@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { lmsLiveApi } from '../services/lmsLiveApi';
+import type { LmsSummary } from '../types/lmsLive.types';
 
 export const lmsLiveKeys = {
   all: ['lms-live'] as const,
@@ -38,4 +39,35 @@ export function useSetLiveData() {
       void qc.invalidateQueries({ queryKey: lmsLiveKeys.all });
     },
   });
+}
+
+/*
+ * The LMS summary for the Dashboard, Executive and Today screens. Read only while live data is on (the server refuses
+ * it otherwise), so `off` is a state of its own: the tiles say so instead of showing a number.
+ */
+export interface LmsSummaryState {
+  status: 'pending' | 'off' | 'error' | 'ok';
+  data: LmsSummary | undefined;
+  fetchedAt: string | null;
+  error: unknown;
+  refetch: () => void;
+}
+
+export function useLmsSummary(): LmsSummaryState {
+  const source = useLiveDataSource();
+  const q = useQuery({
+    queryKey: lmsLiveKeys.read('summary'),
+    queryFn: lmsLiveApi.summary,
+    enabled: source.live,
+    retry: false,
+    staleTime: 60_000,
+  });
+  const status = source.pending ? 'pending' : !source.live ? 'off' : q.isPending ? 'pending' : q.isError ? 'error' : 'ok';
+  return {
+    status,
+    data: status === 'ok' ? q.data?.data : undefined,
+    fetchedAt: q.data?.fetchedAt ?? null,
+    error: q.error,
+    refetch: () => void q.refetch(),
+  };
 }

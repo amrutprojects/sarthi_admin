@@ -1,6 +1,6 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { useEffect, useState, type ReactNode } from 'react';
-import { Badge, Callout, Card, EmptyState, Kpi, LinkButton, PageHead, fmt } from '../../../components/ui';
+import { Badge, Callout, Card, EmptyState, Kpi, LinkButton, NO_VALUE, PageHead, fmt } from '../../../components/ui';
 import usePersistentState from '../../../hooks/usePersistentState';
 import { ApiError } from '../../../services/api-client';
 import { userMessage } from '../../../services/error-messages';
@@ -19,6 +19,9 @@ import {
 } from '../report.utils';
 import { attendanceReportsApi } from '../services/attendanceReportsApi';
 import type { ReportCounts, ReportRow } from '../types/attendanceReports.types';
+
+/* A count of how marks were made: "—" while the LMS hides it (hidden is not zero). */
+const markSource = (v: number | null): string => (v === null ? NO_VALUE : fmt(v));
 
 /*
  * M3 "Attendance reports": attendance read live from the LMS (amrut-kalash-api GET /attendance-reports), drilled
@@ -59,9 +62,9 @@ function CountCells({ c }: { c: ReportCounts }) {
       <PctCell v={c.latePercent} />
       <PctCell v={c.absentPercent} />
       <PctCell v={c.attendancePercent} />
-      <td className="tw-text-right">{fmt(c.selfCheckIns)}</td>
-      <td className="tw-text-right">{fmt(c.geoCheckIns)}</td>
-      <td className="tw-text-right">{fmt(c.selfies)}</td>
+      <td className="tw-text-right">{markSource(c.selfCheckIns)}</td>
+      <td className="tw-text-right">{markSource(c.geoCheckIns)}</td>
+      <td className="tw-text-right">{markSource(c.selfies)}</td>
       <td className="tw-text-right">{fmt(c.groupPhotos)}</td>
     </>
   );
@@ -183,9 +186,9 @@ export default function AttendanceReportsPage() {
           />
         </div>
         <div className="grid g4 mb14" aria-label={t.evidence}>
-          <Kpi label={t.selfCheckIns} value={totals?.selfCheckIns ?? 0} />
-          <Kpi label={t.geoCheckIns} value={totals?.geoCheckIns ?? 0} />
-          <Kpi label={t.selfies} value={totals?.selfies ?? 0} />
+          <Kpi label={t.selfCheckIns} value={totals ? markSource(totals.selfCheckIns) : 0} />
+          <Kpi label={t.geoCheckIns} value={totals ? markSource(totals.geoCheckIns) : 0} />
+          <Kpi label={t.selfies} value={totals ? markSource(totals.selfies) : 0} />
           <Kpi label={t.groupPhotos} value={totals?.groupPhotos ?? 0} />
         </div>
         {data.unplaced > 0 ? <Callout tone="info">{t.unplaced(data.unplaced)}</Callout> : null}

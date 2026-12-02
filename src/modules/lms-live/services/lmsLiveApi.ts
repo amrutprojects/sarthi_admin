@@ -11,6 +11,7 @@ import type {
   LmsDistrict,
   LmsLiveSessions,
   LmsSession,
+  LmsSummary,
   LmsTrainer,
   LmsTrack,
 } from '../types/lmsLive.types';
@@ -47,4 +48,8 @@ export const lmsLiveApi = {
   trainers: () => live<LmsTrainer[]>('/trainers', { page: 1, limit: LIVE_PAGE_SIZE }),
   liveSessions: (date?: string) => live<LmsLiveSessions>('/live-sessions', { date }),
   attendance: (groupBy: AttendanceGroupBy) => live<LmsAttendance>('/attendance', { groupBy }),
+  /* One item per day with a counted fact (code = the day) over the LMS's default period, the last 30 days. */
+  attendanceByDay: () => live<LmsAttendance>('/attendance', { groupBy: 'day' }),
+  /* Counts over the tenant (learners, batches, attendance, outcomes) for the Dashboard, Executive and Today screens. */
+  summary: () => live<LmsSummary>('/summary'),
 };
