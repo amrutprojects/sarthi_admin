@@ -3,14 +3,23 @@ import type {
   AttendanceGroupBy,
   LiveDataState,
   LiveResult,
+  LmsAssessmentResult,
   LmsAttendance,
   LmsBatch,
+  LmsBatchDetail,
+  LmsCertificate,
+  LmsLearner,
+  LmsLearnerProgressRow,
+  LmsProgressRow,
+  LmsTotBatch,
+  LmsTrainerDetail,
   LmsCentre,
   LmsCourse,
   LmsCurriculum,
   LmsDistrict,
   LmsLiveSessions,
   LmsSession,
+  LmsSummary,
   LmsTrainer,
   LmsTrack,
 } from '../types/lmsLive.types';
@@ -23,6 +32,11 @@ import type {
 const BASE = '/lms-reads';
 /* One page of a list (the LMS caps page_size; the screens show the first page and say how many there are). */
 export const LIVE_PAGE_SIZE = 100;
+/* Rows per page of the server-paged MT-66 tables (the API allows up to 200). */
+export const LIVE_TABLE_PAGE_SIZE = 50;
+
+/* Filters of the server-paged reads: empty values are not sent. */
+export type LiveQuery = Record<string, string | number | undefined>;
 
 async function live<T>(path: string, query?: Record<string, string | number | undefined>): Promise<LiveResult<T>> {
   const r = await request<T>(`${BASE}${path}`, { query });
@@ -47,4 +61,17 @@ export const lmsLiveApi = {
   trainers: () => live<LmsTrainer[]>('/trainers', { page: 1, limit: LIVE_PAGE_SIZE }),
   liveSessions: (date?: string) => live<LmsLiveSessions>('/live-sessions', { date }),
   attendance: (groupBy: AttendanceGroupBy) => live<LmsAttendance>('/attendance', { groupBy }),
+  /* One item per day with a counted fact (code = the day) over the LMS's default period, the last 30 days. */
+  attendanceByDay: () => live<LmsAttendance>('/attendance', { groupBy: 'day' }),
+  /* MT-66 reads (lms-api tenant-api.md §2b): one page each, with the screen's filters. */
+  batch: (code: string) => live<LmsBatchDetail>(`/batches/${encodeURIComponent(code)}`),
+  trainer: (code: string) => live<LmsTrainerDetail>(`/trainers/${encodeURIComponent(code)}`),
+  tot: (q: LiveQuery) => live<LmsTotBatch[]>('/tot', q),
+  progress: (q: LiveQuery) => live<LmsProgressRow[]>('/progress', q),
+  learnerProgress: (q: LiveQuery) => live<LmsLearnerProgressRow[]>('/learner-progress', q),
+  learners: (q: LiveQuery) => live<LmsLearner[]>('/learners', q),
+  assessmentResults: (q: LiveQuery) => live<LmsAssessmentResult[]>('/assessment-results', q),
+  certificates: (q: LiveQuery) => live<LmsCertificate[]>('/certificates', q),
+  /* Counts over the tenant (learners, batches, attendance, outcomes) for the Dashboard, Executive and Today screens. */
+  summary: () => live<LmsSummary>('/summary'),
 };

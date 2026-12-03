@@ -1,10 +1,16 @@
 import { useEffect } from 'react';
-import { NotAvailablePage } from '../../../components/ui';
+import { LiveOnlyPage, LiveProgressPage } from '../../lms-live';
 
-/* No live source yet: the old screen showed an invented sample dataset (user decision 24 Nov 2026: no invented figures). */
+/* Student progress per batch and module (and one learner's), read live from the LMS (key scope learners.read). */
 export default function ProgressPage() {
   useEffect(() => {
     document.title = 'Student progress — SARTHI Admin';
   }, []);
-  return <NotAvailablePage crumbs={[{ l: 'Dashboard', link: '#/dashboard' }, { l: 'Student progress' }]} title="Student Progress" />;
+  return (
+    <LiveOnlyPage
+      title="Student Progress"
+      crumbs={[{ l: 'Dashboard', link: '#/dashboard' }, { l: 'Student progress' }]}
+      live={<LiveProgressPage />}
+    />
+  );
 }

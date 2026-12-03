@@ -28,6 +28,7 @@ import {
   useStudentSummary,
   type StudentSummary,
 } from '../../students';
+import { LmsKpi, LmsSummarySource, useLmsSummary } from '../../lms-live';
 
 /* Only the metrics the live student register provides. */
 const METRICS = [
@@ -47,8 +48,11 @@ function useDashFilter() {
   return usePersistentState<DashFilter>('dash', DEFAULT_DASH_FILTER);
 }
 
-/* Figures with no live source yet: the tile keeps its label and shows the empty state. */
-const NO_SOURCE_TILES = ['Total Target', 'Training Active', 'Completed', 'Assessed', 'Certified'];
+/*
+ * Figures with no live source yet: the tile keeps its label and shows the empty state. No programme target is recorded,
+ * and the LMS summary has no assessment count.
+ */
+const NoSourceKpi = ({ label }: { label: string }) => <Kpi label={label} value={NO_VALUE} sub={<NoDataLabel />} />;
 
 export default function DashboardPage() {
   const [f, setF] = useDashFilter();
@@ -59,6 +63,8 @@ export default function DashboardPage() {
   /* Live student figures from the register; the district filter limits them to one district (?centre=). */
   const centre = f.district && f.district !== 'ALL' ? f.district : undefined;
   const summary = useStudentSummary(centre);
+  /* Training Active, Completed and Certified: the LMS summary (tenant-wide; it has no district filter). */
+  const lms = useLmsSummary();
   /* The map always shows every district, so it reads the all-district summary (the same query when no district is picked). */
   const mapLive = centreIndex(useStudentSummary().data);
   /* A filter saved by an older version may name a metric that has no live source; fall back to Enrolled. */
@@ -172,11 +178,29 @@ export default function DashboardPage() {
         {kpis.map((x) => (
           <Kpi key={x.label} {...x} />
         ))}
-        {NO_SOURCE_TILES.map((l) => (
-          <Kpi key={l} label={l} value={NO_VALUE} sub={<NoDataLabel />} />
-        ))}
+        <NoSourceKpi label="Total Target" />
+        <LmsKpi
+          label="Training Active"
+          tone="b"
+          summary={lms}
+          pick={(x) => x.learnersActive}
+          sub={(x) => (x.learnersEnrolled === null ? 'Learners in training' : 'of ' + fmt(x.learnersEnrolled) + ' enrolled in the LMS')}
+        />
+        <LmsKpi
+          label="Completed"
+          tone="g"
+          summary={lms}
+          pick={(x) => x.learnersCompleted}
+          sub={(x) => (x.completionsApproved === null ? 'Learners who completed' : fmt(x.completionsApproved) + ' completions approved')}
+        />
+        <NoSourceKpi label="Assessed" />
+        <LmsKpi label="Certified" tone="g" summary={lms} pick={(x) => x.certificatesIssued} sub={() => 'Certificates issued'} />
       </div>
       {asOf ? <div className="fs11 muted mb14">Applications, Eligible and Enrolled are live student figures {asOf}.</div> : null}
+      <LmsSummarySource
+        summary={lms}
+        figures={'Training Active, Completed and Certified' + (centre ? ' (all districts: the LMS summary has no district filter)' : '')}
+      />
 
       <div className="grid g-3-2 mb14">
         <Card title="Programme progress against target">

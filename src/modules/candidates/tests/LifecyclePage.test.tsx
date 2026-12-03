@@ -5,6 +5,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { renderWithProviders } from '../../../../tests/test-utils';
 import { summaryFixture } from '../../../../tests/fixtures/studentSummary';
 import { studentApi } from '../../students';
+import { lmsLiveApi, type LiveDataState } from '../../lms-live';
 import LifecyclePage from '../pages/LifecyclePage';
 
 function Where() {
@@ -53,7 +54,7 @@ describe('LifecyclePage — live register stages', () => {
     renderPage();
     await waitFor(() => expect(within(tile('Applications')).getByText('15,000')).toBeInTheDocument());
     const other = screen.getByTestId('no-source-stages');
-    for (const l of ['Awareness (reach)', 'Lead', 'Training', 'Assessment', 'Certification']) {
+    for (const l of ['Awareness (reach)', 'Lead', 'Documents submitted', 'Assessment']) {
       const row = within(other).getByText(l).closest('.list-row') as HTMLElement;
       expect(within(row).getByText('—')).toBeInTheDocument();
       expect(within(row).getByTestId('no-data')).toBeInTheDocument();
@@ -77,5 +78,50 @@ describe('LifecyclePage — live register stages', () => {
     await waitFor(() => expect(within(tile('Pending verification')).getByText('12')).toBeInTheDocument());
     await userEvent.click(tile('Pending verification'));
     expect(screen.getByTestId('where')).toHaveTextContent('/candidates?bucket=pending');
+  });
+});
+
+const LIVE_ON: LiveDataState = {
+  setting: true,
+  masterSwitch: true,
+  configured: true,
+  canEnable: true,
+  blocker: null,
+  missing: [],
+  live: true,
+  source: 'live',
+  updatedAt: null,
+  updatedByUserId: null,
+};
+const stage = (label: string) =>
+  within(screen.getByTestId('lms-stages')).getByText(label, { selector: '.kpi-t' }).closest('.kpi') as HTMLElement;
+
+describe('LifecyclePage — training stages from the LMS', () => {
+  it('counts learners by enrolment status from the LMS totals (one-row pages)', async () => {
+    vi.spyOn(studentApi, 'summary').mockResolvedValue(summaryFixture());
+    vi.spyOn(lmsLiveApi, 'state').mockResolvedValue(LIVE_ON);
+    const totals: Record<string, number> = { ACTIVE: 40, IN_PROGRESS: 1200, COMPLETED: 0, CERTIFICATE_ELIGIBLE: 7, CERTIFIED: 3 };
+    const learners = vi.spyOn(lmsLiveApi, 'learners').mockImplementation(async (q) => ({
+      data: [],
+      source: 'live',
+      fetchedAt: '2026-12-02T09:30:00.000Z',
+      meta: { page: 1, limit: 1, total: q.atRisk ? 9 : totals[String(q.enrolmentStatus)], totalPages: 1 },
+    }));
+    renderPage();
+    await waitFor(() => expect(within(stage('Training: in progress')).getByText('1,200')).toBeInTheDocument());
+    expect(within(stage('Completed')).getByText('0')).toBeInTheDocument();
+    expect(within(stage('At risk')).getByText('9')).toBeInTheDocument();
+    expect(learners).toHaveBeenCalledWith({ enrolmentStatus: 'CERTIFIED', page: 1, limit: 1 });
+    expect(learners).toHaveBeenCalledWith({ atRisk: 'true', page: 1, limit: 1 });
+  });
+
+  it('live data off: "—" with the reason, no LMS read', async () => {
+    vi.spyOn(studentApi, 'summary').mockResolvedValue(summaryFixture());
+    vi.spyOn(lmsLiveApi, 'state').mockResolvedValue({ ...LIVE_ON, setting: false, live: false, source: 'local' });
+    const learners = vi.spyOn(lmsLiveApi, 'learners');
+    renderPage();
+    await waitFor(() => expect(within(stage('Certified')).getByText('Live LMS data is off', { exact: false })).toBeInTheDocument());
+    expect(within(stage('Certified')).getByText('—')).toBeInTheDocument();
+    expect(learners).not.toHaveBeenCalled();
   });
 });

@@ -14,10 +14,18 @@ import { DataSourceBadge } from './DataSource';
 export function LiveError({ error, onRetry }: { error: unknown; onRetry: () => void }) {
   const code = error instanceof ApiError ? error.code : 'ERROR';
   const requestId = error instanceof ApiError ? error.details.find((d) => d.field === 'lmsRequestId')?.message : undefined;
+  /* The LMS key works but lacks this read's scope: name the scope, so the administrator knows what to add. */
+  const scope =
+    code === 'LMS_SCOPE_MISSING' && error instanceof ApiError ? error.details.find((d) => d.field === 'scope')?.message : undefined;
+  const text = scope
+    ? `The LMS key of this panel lacks the scope “${scope}” this screen needs. Ask the LMS administrator to add it to the Sarthi tenant key.`
+    : error instanceof ApiError
+      ? userMessage(error.message, code, error.status)
+      : messageForCode(code, -1);
   return (
     <div role="alert">
-      <Callout tone="err" title="Live LMS data could not be loaded">
-        <div>{error instanceof ApiError ? userMessage(error.message, code, error.status) : messageForCode(code, -1)}</div>
+      <Callout tone="err" title={scope ? 'The LMS key lacks a scope' : 'Live LMS data could not be loaded'}>
+        <div>{text}</div>
         <div className="muted mt8" style={{ fontSize: 12 }}>
           No local data is shown while live data is switched on.
           {requestId ? ` Reference for support: ${requestId}.` : ''}
@@ -45,6 +53,8 @@ interface LiveListPageProps<R, T> {
   toolbar?: ReactNode;
   /* Extra line under the table (gaps of the live source). */
   note?: ReactNode;
+  /* Opens a row's detail screen ("#/route"). */
+  rowLink?: (row: T) => string | null;
 }
 
 /* A live LMS screen: the page title, the "Live from LMS" badge with the fetch time, and one table of one live answer. */
@@ -77,6 +87,7 @@ export function LiveListPage<R, T>(p: LiveListPageProps<R, T>) {
             columns={p.columns}
             search={p.search}
             exportName={p.exportName}
+            rowLink={p.rowLink}
             emptyMsg={p.emptyMsg ?? 'The LMS has no records yet.'}
           />
           {total !== undefined && total > rows.length ? (

@@ -1,17 +1,18 @@
 import { useEffect } from 'react';
 import { useParams } from 'react-router-dom';
-import { NotAvailablePage } from '../../../components/ui';
+import { LiveBatchDetailPage, LiveOnlyPage } from '../../lms-live';
 
-/* No live source yet: the old screen showed an invented sample dataset (user decision 24 Nov 2026: no invented figures). */
+/* One batch, read live from the LMS (GET /lms-reads/batches/:batchCode). Live data off: says so, reads nothing. */
 export default function BatchDetailPage() {
   const { id = '' } = useParams();
   useEffect(() => {
     document.title = 'Batch — SARTHI Admin';
   }, []);
   return (
-    <NotAvailablePage
-      crumbs={[{ l: 'Dashboard', link: '#/dashboard' }, { l: 'Batches', link: '#/batches' }, { l: id || 'Batch' }]}
+    <LiveOnlyPage
       title="Batch"
+      crumbs={[{ l: 'Dashboard', link: '#/dashboard' }, { l: 'Batches', link: '#/batches' }, { l: id || 'Batch' }]}
+      live={<LiveBatchDetailPage batchCode={id} />}
     />
   );
 }
