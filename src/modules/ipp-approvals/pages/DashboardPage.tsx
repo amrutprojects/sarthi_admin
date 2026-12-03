@@ -188,7 +188,8 @@ export default function DashboardPage() {
         <>
           <Body figures={figures.data} />
           <p className="dash-note">
-            Attendance, assessments and their scores, certification and placement are not recorded in SARTHI yet: they show 0.
+            Click a figure or a bar to open its list. Attendance, assessments and their scores, certification and placement are not recorded
+            in SARTHI yet: they show 0.
           </p>
         </>
       ) : figures.isError ? (

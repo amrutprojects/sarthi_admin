@@ -226,6 +226,29 @@ describe('IPP applications — list', () => {
     expect(screen.getByTestId('where')).toHaveTextContent(/^\/ipp-approvals$/);
   });
 
+  it('opens what a figure of the dashboard counts: past a level, a batch status, a course', async () => {
+    renderAt('/ipp-approvals?view=ALL&past=DIVISION&batchStatus=ONGOING&course=Cyber%20Security');
+    await screen.findByRole('link', { name: 'Asha Patil' });
+    expect(lastQuery()).toEqual(
+      expect.objectContaining({ view: 'ALL', past: 'DIVISION', batchStatus: 'ONGOING', course: 'Cyber Security', page: 1 }),
+    );
+    expect(screen.getByLabelText('Stage')).toHaveValue('past:DIVISION');
+    expect(screen.getByLabelText('Batch status')).toHaveValue('ONGOING');
+    await userEvent.click(screen.getByRole('button', { name: 'Course: Cyber Security. Remove this filter' }));
+    expect(screen.getByTestId('where')).toHaveTextContent(/^\/ipp-approvals\?view=ALL&past=DIVISION&batchStatus=ONGOING$/);
+    /* A stage and a level passed are one choice: picking one drops the other. */
+    await userEvent.selectOptions(screen.getByLabelText('Stage'), 'COEP');
+    expect(screen.getByTestId('where')).toHaveTextContent(/^\/ipp-approvals\?view=ALL&batchStatus=ONGOING&stage=COEP$/);
+    await waitFor(() => expect(lastQuery()).toEqual(expect.objectContaining({ stage: 'COEP', past: undefined, course: undefined })));
+    await userEvent.selectOptions(screen.getByLabelText('Stage'), 'past:AUDITOR');
+    expect(screen.getByTestId('where')).toHaveTextContent(/^\/ipp-approvals\?view=ALL&batchStatus=ONGOING&past=AUDITOR$/);
+    await userEvent.click(screen.getByRole('button', { name: 'Reset' }));
+    expect(screen.getByTestId('where')).toHaveTextContent(/^\/ipp-approvals\?view=ALL$/);
+    await waitFor(() =>
+      expect(lastQuery()).toEqual(expect.objectContaining({ past: undefined, batchStatus: undefined, stage: undefined })),
+    );
+  });
+
   it('searches once, after a pause in typing', async () => {
     renderAt();
     await screen.findByRole('link', { name: 'Asha Patil' });

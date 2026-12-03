@@ -405,3 +405,39 @@
 .dash-page .dchart-row.stacked .dchart-figure {
   grid-area: figure;
 }
+
+/* A figure or a chart row that opens its list (a link): a chevron by its name, and the brand colour on hover. */
+.dash-kpis a.kpi {
+  color: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+.dash-kpis a.kpi .kpi-t::after {
+  content: '\203A';
+  margin-left: 5px;
+  font-size: 15px;
+  line-height: 1;
+  color: var(--brand-600);
+}
+.dash-kpis a.kpi.hero .kpi-t::after {
+  color: #fff;
+}
+.dash-kpis a.kpi:hover {
+  border-color: var(--brand-600);
+  box-shadow: 0 2px 10px rgb(138 65 22 / 12%);
+}
+.dchart-row.link {
+  color: inherit;
+  text-decoration: none;
+  cursor: pointer;
+  border-radius: 6px;
+  margin: 0 -6px;
+  padding: 1px 6px;
+}
+.dchart-row.link:hover {
+  background: var(--brand-050);
+}
+.dchart-row.link:hover .dchart-label {
+  color: var(--brand-700);
+  text-decoration: underline;
+}

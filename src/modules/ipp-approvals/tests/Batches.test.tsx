@@ -108,6 +108,33 @@ describe('IPP batches — list', () => {
     expect(screen.getByTestId('where')).toHaveTextContent(`${LIST}?sort=receivedAt&dir=ASC`);
   });
 
+  it('shows the status of each batch, and filters by it', async () => {
+    const started = '2026-11-26T04:30:00.000Z';
+    const ended = '2026-11-27T11:30:00.000Z';
+    api.batches.mockResolvedValue(
+      pageOf([
+        batch(),
+        batch({ id: 'batch-2', code: 'IPP-B-0002', name: 'Pune 2', status: 'ONGOING', startedAt: started, endedAt: null }),
+        batch({ id: 'batch-3', code: 'IPP-B-0003', name: 'Pune 3', status: 'ENDED', startedAt: started, endedAt: ended }),
+        batch({ id: 'batch-4', code: 'IPP-B-0004', name: 'Pune 4', status: 'NOT_STARTED', startedAt: null, endedAt: null }),
+      ]),
+    );
+    renderAt(`${LIST}?status=ONGOING`);
+    const row = async (name: string) => (await screen.findByRole('link', { name })).closest('tr') as HTMLElement;
+    expect(within(await row('Pune 2')).getByText('Ongoing')).toBeInTheDocument();
+    expect(within(await row('Pune 2')).getByText(`Since ${new Date(started).toLocaleString('en-IN')}`)).toBeInTheDocument();
+    expect(within(await row('Pune 3')).getByText('Ended')).toBeInTheDocument();
+    expect(within(await row('Pune 3')).getByText(`On ${new Date(ended).toLocaleString('en-IN')}`)).toBeInTheDocument();
+    expect(within(await row('Pune 4')).getByText('Not started')).toBeInTheDocument();
+    expect(api.batches.mock.lastCall?.[0]).toEqual(expect.objectContaining({ status: 'ONGOING', page: 1 }));
+    expect(screen.getByLabelText('Batch status')).toHaveValue('ONGOING');
+    await userEvent.selectOptions(screen.getByLabelText('Batch status'), 'ENDED');
+    expect(screen.getByTestId('where')).toHaveTextContent(`${LIST}?status=ENDED`);
+    await waitFor(() => expect(api.batches.mock.lastCall?.[0]).toEqual(expect.objectContaining({ status: 'ENDED' })));
+    await userEvent.click(screen.getByRole('button', { name: 'Reset' }));
+    await waitFor(() => expect(api.batches.mock.lastCall?.[0]).toEqual(expect.objectContaining({ status: undefined })));
+  });
+
   it('links the two lists of the menu', async () => {
     renderAt(LIST);
     const nav = screen.getByRole('navigation', { name: 'IPP approvals' });

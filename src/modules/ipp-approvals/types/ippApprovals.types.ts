@@ -5,6 +5,14 @@
 export const STAGES = ['AUDITOR', 'DIVISION', 'COEP', 'HEAD_OFFICE', 'SUPER_ADMIN', 'APPROVED'] as const;
 export type Stage = (typeof STAGES)[number];
 
+/* The levels a form can be past now (GET /applications?past=…): the dashboard's approval pipeline. */
+export const PAST_LEVELS = ['AUDITOR', 'DIVISION', 'COEP'] as const satisfies readonly Stage[];
+export type PastLevel = (typeof PAST_LEVELS)[number];
+
+/* A batch as IPP sends it: the Auditor of IPP starts it (every student final approved) and ends it. */
+export const BATCH_STATUSES = ['NOT_STARTED', 'ONGOING', 'ENDED'] as const;
+export type BatchStatus = (typeof BATCH_STATUSES)[number];
+
 export const APPLICATION_VIEWS = ['TO_DECIDE', 'SENT_ON', 'SENT_BACK', 'ALL'] as const;
 export type ApplicationView = (typeof APPLICATION_VIEWS)[number];
 
@@ -50,6 +58,11 @@ export interface DashboardFigures {
   inTraining: number;
   /* By the batch's technology; enrolled = final approved. */
   courses: { name: string; applications: number; enrolled: number }[];
+  /*
+   * Of each figure, how many the user may open (the list behind it shows only these): fewer for a level that sees the
+   * forms only once they reach it (a Head Officer). Absent from an older API: all of them.
+   */
+  open?: DashboardFigures['pipeline'] & { inTraining: number; batches: number; ongoing: number; ended: number };
 }
 
 export interface ApprovalEvent {
@@ -150,6 +163,10 @@ export interface ApplicationListQuery {
   view: ApplicationView;
   search?: string;
   stage?: Stage;
+  past?: PastLevel;
+  batchStatus?: BatchStatus;
+  /* The batch's technology, as the dashboard names it ("Course not set" without one). */
+  course?: string;
   batchId?: string;
   districtId?: string;
   sortBy?: ApplicationSort;
@@ -169,6 +186,10 @@ export interface BatchRow {
   technology: string | null;
   sentBy: string | null;
   receivedAt: string;
+  /* As IPP sends it (absent from an older API). */
+  status?: BatchStatus;
+  startedAt?: string | null;
+  endedAt?: string | null;
   /* students and stages count the applications I see. */
   students: number;
   stages: Record<Stage, number>;
@@ -180,6 +201,7 @@ export interface BatchListQuery {
   page: number;
   limit: number;
   search?: string;
+  status?: BatchStatus;
   districtId?: string;
   sortBy?: BatchSort;
   sortOrder?: SortOrder;

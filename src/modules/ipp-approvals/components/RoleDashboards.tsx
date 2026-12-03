@@ -1,12 +1,15 @@
 import type { ReactNode } from 'react';
+import { Link } from 'react-router-dom';
 import { Card, fmt } from '../../../components/ui';
 import type { DashboardFigures } from '../types/ippApprovals.types';
+import { applicationsPath, batchesPath } from '../utils';
 import { HBars, MeterList, MonthLine, PairBars, TargetMeter, type Series } from './DashboardCharts';
 
 /*
  * The dashboards of the Head Office, the COEP and the Divisional Officer. Their figures come from GET /dashboard; what
  * SARTHI does not record (attendance, assessments and their scores, certification, placement) shows 0, and the note
- * under the charts says so. The placement target is the programme's 80%.
+ * under the charts says so. The placement target is the programme's 80%. A figure SARTHI records opens its list (the
+ * applications or batches it counts); one it does not record opens nothing.
  */
 const NOT_RECORDED = 0;
 const PLACEMENT_TARGET = 80;
@@ -18,28 +21,87 @@ const CERTIFIED: Series = { name: 'Certified', tone: 's1' };
 const PLACED: Series = { name: 'Placed', tone: 's2' };
 const ENROLLED: Series = { name: 'Enrolled', tone: 's2' };
 
-function Tile({ label, value, sub, hero }: { label: string; value: string | number; sub?: ReactNode; hero?: boolean }) {
-  return (
-    <div className={'kpi' + (hero ? ' hero' : '')}>
+type Open = keyof NonNullable<DashboardFigures['open']>;
+
+/*
+ * What a figure opens, said on hover and read out: "Open the list of …", and, when the user may see only part of it (a
+ * Head Officer sees a form once it reaches the final level), how many of them the list holds.
+ */
+function opens(figures: DashboardFigures, key: Open, value: number, what: string): { hint: string; part?: number } {
+  const open = figures.open?.[key];
+  return open !== undefined && open < value
+    ? { hint: `Open ${what}: you see ${fmt(open)} of these ${fmt(value)}, the ones that have reached your level`, part: open }
+    : { hint: `Open ${what}` };
+}
+
+/* A figure: a link to its list (to), or, for what SARTHI does not record, just the figure. */
+function Tile({
+  label,
+  value,
+  sub,
+  hero,
+  to,
+  open,
+}: {
+  label: string;
+  value: string | number;
+  sub?: ReactNode;
+  hero?: boolean;
+  to?: string;
+  open?: { hint: string; part?: number };
+}) {
+  const className = 'kpi' + (hero ? ' hero' : '') + (to ? ' link' : '');
+  const body = (
+    <>
       <div className="kpi-t">{label}</div>
       <div className="kpi-v">{typeof value === 'number' ? fmt(value) : value}</div>
-      {sub ? <div className="kpi-d">{sub}</div> : null}
-    </div>
+      {sub || open?.part !== undefined ? (
+        <div className="kpi-d">
+          {sub}
+          {open?.part !== undefined ? ` · ${fmt(open.part)} you see` : null}
+        </div>
+      ) : null}
+    </>
+  );
+  if (!to) return <div className={className}>{body}</div>;
+  return (
+    <Link to={to} title={open?.hint} className={className}>
+      {body}
+      {open ? <span className="tw-sr-only">{open.hint}</span> : null}
+    </Link>
   );
 }
 
 function Pipeline({ figures }: { figures: DashboardFigures }) {
   const p = figures.pipeline;
+  const row = (label: string, key: Open, value: number, to: string, what: string) => ({
+    label,
+    value,
+    to,
+    hint: opens(figures, key, value, what).hint,
+  });
   return (
-    <Card title="Approval pipeline" sub="Where the forms are now">
+    <Card title="Approval pipeline" sub="Where the forms are now · click to open">
       <HBars
         label="Approval pipeline"
         rows={[
-          { label: 'Applications', value: p.received },
-          { label: 'Auditor approved', value: p.auditorApproved },
-          { label: 'Division approved', value: p.divisionApproved },
-          { label: 'COEP approved', value: p.coepApproved },
-          { label: 'SARTHI HO approved', value: p.finalApproved },
+          row('Applications', 'received', p.received, applicationsPath(), 'every application'),
+          row(
+            'Auditor approved',
+            'auditorApproved',
+            p.auditorApproved,
+            applicationsPath({ past: 'AUDITOR' }),
+            'the forms the Auditor approved',
+          ),
+          row(
+            'Division approved',
+            'divisionApproved',
+            p.divisionApproved,
+            applicationsPath({ past: 'DIVISION' }),
+            'the forms the Divisional Officers approved',
+          ),
+          row('COEP approved', 'coepApproved', p.coepApproved, applicationsPath({ past: 'COEP' }), 'the forms the COEP approved'),
+          row('SARTHI HO approved', 'finalApproved', p.finalApproved, applicationsPath({ stage: 'APPROVED' }), 'the final approved forms'),
         ]}
       />
     </Card>
@@ -58,12 +120,26 @@ function Placement() {
 function ProgrammeTiles({ figures }: { figures: DashboardFigures }) {
   return (
     <div className="dash-kpis mb14">
-      <Tile label="Applications" value={figures.pipeline.received} sub="Received from IPP" />
-      <Tile label="Approved" value={figures.pipeline.finalApproved} sub="Final approved" />
+      <Tile
+        label="Applications"
+        value={figures.pipeline.received}
+        sub="Received from IPP"
+        to={applicationsPath()}
+        open={opens(figures, 'received', figures.pipeline.received, 'every application')}
+      />
+      <Tile
+        label="Approved"
+        value={figures.pipeline.finalApproved}
+        sub="Final approved"
+        to={applicationsPath({ stage: 'APPROVED' })}
+        open={opens(figures, 'finalApproved', figures.pipeline.finalApproved, 'the final approved applications')}
+      />
       <Tile
         label="Batches"
         value={figures.batches.total}
         sub={`${fmt(figures.batches.ongoing)} ongoing · ${fmt(figures.batches.ended)} ended`}
+        to={batchesPath()}
+        open={opens(figures, 'batches', figures.batches.total, 'the batches')}
       />
       <Tile label="Avg. attendance" value={`${NOT_RECORDED}%`} sub="Not recorded yet" />
       <Tile label="Certified" value={NOT_RECORDED} sub="Not recorded yet" />
@@ -124,6 +200,9 @@ export function DivisionDashboard({ figures }: { figures: DashboardFigures }) {
 /* Training, assessment and certification: ongoing batches, candidates in training, courses, attendance, certification. */
 export function CoepDashboard({ figures }: { figures: DashboardFigures }) {
   const pending = Math.max(0, figures.inTraining - NOT_RECORDED);
+  /* In training: final approved, in an ongoing batch. Pending: of them, not certified (certification is not recorded: all). */
+  const inTraining = applicationsPath({ stage: 'APPROVED', batchStatus: 'ONGOING' });
+  const training = opens(figures, 'inTraining', figures.inTraining, 'the candidates in training');
   return (
     <>
       <div className="dash-kpis mb14">
@@ -131,20 +210,33 @@ export function CoepDashboard({ figures }: { figures: DashboardFigures }) {
           label="Batches ongoing"
           value={figures.batches.ongoing}
           sub={`of ${fmt(figures.batches.total)} · ${fmt(figures.batches.ended)} ended`}
+          to={batchesPath('ONGOING')}
+          open={opens(figures, 'ongoing', figures.batches.ongoing, 'the ongoing batches')}
         />
-        <Tile label="Candidates in training" value={figures.inTraining} sub="Final approved, batch ongoing" />
+        <Tile
+          label="Candidates in training"
+          value={figures.inTraining}
+          sub="Final approved, batch ongoing"
+          to={inTraining}
+          open={training}
+        />
         <Tile label="Assessments done" value={NOT_RECORDED} sub="Not recorded yet" />
         <Tile label="Avg. score" value={`${NOT_RECORDED}%`} sub="Not recorded yet" />
         <Tile label="Certified" value={NOT_RECORDED} sub="Not recorded yet" hero />
-        <Tile label="Pending" value={pending} sub="In training, not certified" />
+        <Tile label="Pending" value={pending} sub="In training, not certified" to={inTraining} open={training} />
       </div>
       <div className="dash-charts lead-wide">
-        <Card title="Course-wise: enrolled vs certified" sub="Enrolled = final approved">
+        <Card title="Course-wise: enrolled vs certified" sub="Enrolled = final approved · click to open">
           {figures.courses.length ? (
             <PairBars
               label="Course-wise: enrolled vs certified"
               series={[ENROLLED, CERTIFIED]}
-              rows={figures.courses.map((c) => ({ label: c.name, values: [c.enrolled, NOT_RECORDED] as [number, number] }))}
+              rows={figures.courses.map((c) => ({
+                label: c.name,
+                values: [c.enrolled, NOT_RECORDED] as [number, number],
+                to: applicationsPath({ stage: 'APPROVED', course: c.name }),
+                hint: `Open the enrolled of ${c.name}`,
+              }))}
             />
           ) : (
             <p className="muted fs12 tw-m-0">No course yet: courses appear when IPP sends batches.</p>
@@ -162,7 +254,7 @@ export function CoepDashboard({ figures }: { figures: DashboardFigures }) {
             rows={[
               { label: 'Certified', value: NOT_RECORDED },
               { label: 'In final assessment', value: NOT_RECORDED },
-              { label: 'Pending', value: pending },
+              { label: 'Pending', value: pending, to: inTraining, hint: training.hint },
             ]}
           />
         </Card>
