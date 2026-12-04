@@ -175,6 +175,52 @@ describe('IPP application — record', () => {
   });
 });
 
+/*
+ * The API leaves out of the history what IPP's Auditor cleared, so a form IPP sends again may have no rejection in its
+ * history, or (in a list) no last event at all. Nothing then speaks of a rejection, and nothing of the clear.
+ */
+describe('IPP application — a history with no rejection in it', () => {
+  const again = event({ event: 'RESUBMITTED', from: 'AUDITOR', to: 'DIVISION', by: 'Auditor One', role: 'IPP Auditor' });
+
+  it('a form sent again by IPP: no "Sent back by" note, a first approval', async () => {
+    api.application.mockResolvedValue(detail({ history: [again], lastEvent: again, reasonRequired: false }));
+    renderAt();
+    await screen.findByRole('heading', { name: 'History', level: 3 });
+    const history = within(card('History'));
+    expect(history.getByText('Received again after the correction · IPP Auditor → Divisional Officer')).toBeInTheDocument();
+    expect(screen.queryByText(/Sent back by/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Rejection reason/)).not.toBeInTheDocument();
+    expect(document.body.textContent).not.toMatch(/clear/i);
+  });
+
+  it('an empty history: no "Sent back by" note, and the history says nothing is recorded', async () => {
+    api.application.mockResolvedValue(detail({ history: [], lastEvent: null }));
+    renderAt();
+    expect(await screen.findByText('Nothing is recorded yet.')).toBeInTheDocument();
+    expect(screen.queryByText(/Sent back by/)).not.toBeInTheDocument();
+  });
+
+  it('a list row without a last event shows where the form is, and nothing more', async () => {
+    api.summary.mockResolvedValue(summary());
+    api.batchOptions.mockResolvedValue([]);
+    api.applications.mockResolvedValue(
+      pageOf([row({ lastEvent: null }), row({ id: 'app-2', registrationId: 'IPP-000002', name: 'Ravi Kale', lastEvent: again })]),
+    );
+    renderWithProviders(
+      <Routes>
+        <Route path="/ipp-approvals" element={<ApplicationsPage />} />
+      </Routes>,
+      { route: '/ipp-approvals' },
+    );
+    const asha = (await screen.findByRole('link', { name: 'Asha Patil' })).closest('tr') as HTMLElement;
+    expect(within(asha).getByText('With Divisional Officer')).toBeInTheDocument();
+    expect(within(asha).queryByText(/Received|Rejected|Approved/)).not.toBeInTheDocument();
+    const ravi = screen.getByRole('link', { name: 'Ravi Kale' }).closest('tr') as HTMLElement;
+    expect(within(ravi).getByText(/Received again after the correction/)).toBeInTheDocument();
+    expect(within(ravi).queryByText(/“/)).not.toBeInTheDocument();
+  });
+});
+
 describe('IPP application — documents', () => {
   it('previews an image, a PDF and a video, with Previous / Next', async () => {
     renderAt();
