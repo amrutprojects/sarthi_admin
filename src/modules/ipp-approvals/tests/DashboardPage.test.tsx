@@ -7,7 +7,7 @@ import { ApiError } from '../../../services/api-client';
 import DashboardPage from '../pages/DashboardPage';
 import { ippApprovalsApi } from '../services/ippApprovalsApi';
 import type { DashboardFigures } from '../types/ippApprovals.types';
-import { PUNE, SATARA, batch, counts, pageOf, readOnlySummary, summary } from './fixtures';
+import { CENTRES, PUNE, SATARA, batch, counts, pageOf, readOnlySummary, summary } from './fixtures';
 import Where from './Where';
 
 let granted = new Set<string>();
@@ -18,7 +18,9 @@ vi.mock('../../auth', () => ({
   useCanOpen: () => (menu: string) => opens(menu),
   useCan: () => (action: string) => granted.has(action),
 }));
-vi.mock('../services/ippApprovalsApi', () => ({ ippApprovalsApi: { summary: vi.fn(), batches: vi.fn(), dashboard: vi.fn() } }));
+vi.mock('../services/ippApprovalsApi', () => ({
+  ippApprovalsApi: { summary: vi.fn(), batches: vi.fn(), dashboard: vi.fn(), centres: vi.fn() },
+}));
 const api = vi.mocked(ippApprovalsApi);
 
 const VIEWS = { TO_DECIDE: 12, SENT_ON: 23, SENT_BACK: 4, ALL: 35 };
@@ -33,13 +35,13 @@ const FIGURES: DashboardFigures = {
   ],
 };
 
-function renderAt() {
+function renderAt(route = '/ipp-approvals/dashboard') {
   return renderWithProviders(
     <Routes>
       <Route path="/ipp-approvals/dashboard" element={<DashboardPage />} />
       <Route path="*" element={<Where />} />
     </Routes>,
-    { route: '/ipp-approvals/dashboard' },
+    { route },
   );
 }
 /* A figure of the lists under the charts (not the tab, or the dashboard's figure, of the same name). */
@@ -56,6 +58,7 @@ beforeEach(() => {
   api.summary.mockResolvedValue(summary({ views: VIEWS }));
   api.batches.mockResolvedValue(pageOf([batch()], 1, 7));
   api.dashboard.mockResolvedValue(FIGURES);
+  api.centres.mockResolvedValue(CENTRES);
 });
 
 describe('IPP dashboard', () => {
@@ -346,5 +349,105 @@ describe('IPP dashboard - the dashboard of each level', () => {
     expect(within(of).getByRole('button', { name: 'COEP' })).toHaveAttribute('aria-pressed', 'true');
     await userEvent.click(within(of).getByRole('button', { name: 'Divisional Officer' }));
     expect(await screen.findByRole('heading', { name: 'Divisional Officer Dashboard' })).toBeInTheDocument();
+  });
+});
+
+describe('IPP dashboard - centre-wise', () => {
+  const BY_CENTRE: DashboardFigures['centres'] = [
+    { code: 'KTJ', name: 'Katraj Centre', applications: 12, enrolled: 4, batches: 2 },
+    { code: 'SHV', name: 'Shivajinagar Centre', applications: 28, enrolled: 16, batches: 4 },
+  ];
+  const table = () => screen.getByRole('table', { name: 'By centre' });
+
+  it('lists applications, enrolled and batches by centre; a centre opens its applications', async () => {
+    api.dashboard.mockResolvedValue({ ...FIGURES, centres: BY_CENTRE });
+    renderAt();
+    await waitFor(() => expect(table()).toBeInTheDocument());
+    const rows = within(table())
+      .getAllByRole('row')
+      .slice(1)
+      .map((r) => [...r.querySelectorAll('td')].map((c) => c.textContent));
+    expect(rows).toEqual([
+      ['Katraj CentreKTJ', '12', '4 enrolled at Katraj Centre', '2 batches of Katraj Centre'],
+      ['Shivajinagar CentreSHV', '28', '16 enrolled at Shivajinagar Centre', '4 batches of Shivajinagar Centre'],
+    ]);
+    expect(within(table()).getByRole('link', { name: '16 enrolled at Shivajinagar Centre' })).toHaveAttribute(
+      'href',
+      '/ipp-approvals?view=ALL&stage=APPROVED&centre=SHV',
+    );
+    expect(within(table()).getByRole('link', { name: '4 batches of Shivajinagar Centre' })).toHaveAttribute(
+      'href',
+      '/ipp-approvals/batches?centre=SHV',
+    );
+    await userEvent.click(within(table()).getByRole('link', { name: 'Katraj Centre' }));
+    expect(screen.getByTestId('where')).toHaveTextContent(/^\/ipp-approvals\?view=ALL&centre=KTJ$/);
+  });
+
+  it('says when there is no centre yet, and shows nothing from an API that does not count by centre', async () => {
+    api.dashboard.mockResolvedValue({ ...FIGURES, centres: [] });
+    const { unmount } = renderAt();
+    expect(await screen.findByText(/No centre yet/)).toBeInTheDocument();
+    unmount();
+    api.dashboard.mockResolvedValue(FIGURES);
+    renderAt();
+    await waitFor(() => expect(tile('Applications')).toBe('40'));
+    expect(screen.queryByRole('table', { name: 'By centre' })).toBeNull();
+  });
+
+  it('a centre chosen: every figure is of it, and opens its lists filtered by it; the level switch keeps it', async () => {
+    granted = new Set(['decideIppHeadOffice', 'decideIppCoep']);
+    api.dashboard.mockImplementation(async (centre?: string) =>
+      centre === 'SHV'
+        ? { ...FIGURES, districts: null, pipeline: { ...FIGURES.pipeline, received: 28 }, centres: [BY_CENTRE[1]] }
+        : { ...FIGURES, districts: null, centres: BY_CENTRE },
+    );
+    renderAt();
+    await waitFor(() => expect(tile('Applications')).toBe('40'));
+    expect(api.dashboard).toHaveBeenLastCalledWith(undefined);
+    const centre = screen.getByLabelText('Centre');
+    await waitFor(() =>
+      expect(
+        within(centre)
+          .getAllByRole('option')
+          .map((o) => o.textContent),
+      ).toEqual(['All centres', 'Katraj Centre (KTJ)', 'Shivajinagar Centre (SHV)']),
+    );
+
+    await userEvent.selectOptions(centre, 'SHV');
+    await waitFor(() => expect(tile('Applications')).toBe('28'));
+    expect(api.dashboard).toHaveBeenLastCalledWith('SHV');
+    expect(tileHref('Applications')).toBe('/ipp-approvals?view=ALL&centre=SHV');
+    expect(tileHref('Approved')).toBe('/ipp-approvals?view=ALL&stage=APPROVED&centre=SHV');
+    expect(tileHref('Batches')).toBe('/ipp-approvals/batches?centre=SHV');
+    expect(rowLinks('Approval pipeline')).toEqual([
+      '/ipp-approvals?view=ALL&centre=SHV',
+      '/ipp-approvals?view=ALL&past=AUDITOR&centre=SHV',
+      '/ipp-approvals?view=ALL&past=DIVISION&centre=SHV',
+      '/ipp-approvals?view=ALL&past=COEP&centre=SHV',
+      '/ipp-approvals?view=ALL&stage=APPROVED&centre=SHV',
+    ]);
+    expect(within(table()).getAllByRole('row')).toHaveLength(2);
+
+    /* The COEP's dashboard of the same centre. */
+    await userEvent.click(within(screen.getByRole('group', { name: 'Dashboard of' })).getByRole('button', { name: 'COEP' }));
+    expect(await screen.findByRole('heading', { name: 'COEP Dashboard' })).toBeInTheDocument();
+    expect(screen.getByLabelText('Centre')).toHaveValue('SHV');
+    expect(tileHref('Batches ongoing')).toBe('/ipp-approvals/batches?status=ONGOING&centre=SHV');
+    expect(tileHref('Candidates in training')).toBe('/ipp-approvals?view=ALL&stage=APPROVED&batchStatus=ONGOING&centre=SHV');
+    expect(rowLinks('Course-wise: enrolled vs certified')[0]).toBe(
+      '/ipp-approvals?view=ALL&stage=APPROVED&course=Cyber+Security&centre=SHV',
+    );
+
+    await userEvent.selectOptions(screen.getByLabelText('Centre'), '');
+    await waitFor(() => expect(tile('Batches ongoing')).toBe('2'));
+    expect(api.dashboard).toHaveBeenLastCalledWith(undefined);
+    expect(tileHref('Batches ongoing')).toBe('/ipp-approvals/batches?status=ONGOING');
+  });
+
+  it('opens with the centre of the URL', async () => {
+    renderAt('/ipp-approvals/dashboard?centre=KTJ');
+    await waitFor(() => expect(api.dashboard).toHaveBeenCalledWith('KTJ'));
+    expect(api.dashboard).not.toHaveBeenCalledWith(undefined);
+    await waitFor(() => expect(screen.getByLabelText('Centre')).toHaveValue('KTJ'));
   });
 });

@@ -8,6 +8,7 @@ import type {
   ApproveResult,
   BatchListQuery,
   BatchRow,
+  Centre,
   District,
   HeadOfficeChange,
   HeadOfficeState,
@@ -34,8 +35,12 @@ const withReason = (reason: string | null) => (reason ? { reason } : {});
 
 export const ippApprovalsApi = {
   summary: async () => (await request<ApprovalSummary>(`${BASE}/summary`)).data,
-  dashboard: async () => (await request<DashboardFigures>(`${BASE}/dashboard`)).data,
+  /* centreCode: the figures of that centre only (within the user's districts, for a Divisional Officer). */
+  dashboard: async (centreCode?: string) =>
+    (await request<DashboardFigures>(`${BASE}/dashboard`, { query: { centreCode: centreCode || undefined } })).data,
   districts: async () => (await request<District[]>(`${BASE}/districts`)).data,
+  /* The centres of the batches, for the filters: codes and names only. */
+  centres: async () => (await request<Centre[]>(`${BASE}/centres`)).data,
 
   applications: (query: ApplicationListQuery, signal?: AbortSignal) => list<ApplicationRow>(`${BASE}/applications`, { ...query }, signal),
   application: async (id: string) => (await request<ApplicationDetail>(`${BASE}/applications/${id}`)).data,

@@ -36,6 +36,9 @@ describe('ippApprovalsApi — paths and bodies of the specification', () => {
   it.each([
     ['summary', () => ippApprovalsApi.summary(), ['/ipp-approvals/summary']],
     ['districts', () => ippApprovalsApi.districts(), ['/ipp-approvals/districts']],
+    ['centres', () => ippApprovalsApi.centres(), ['/ipp-approvals/centres']],
+    ['dashboard', () => ippApprovalsApi.dashboard(), ['/ipp-approvals/dashboard', { query: { centreCode: undefined } }]],
+    ['dashboard of a centre', () => ippApprovalsApi.dashboard('SHV'), ['/ipp-approvals/dashboard', { query: { centreCode: 'SHV' } }]],
     ['one application', () => ippApprovalsApi.application('a'), ['/ipp-approvals/applications/a']],
     ['one batch', () => ippApprovalsApi.batch('b'), ['/ipp-approvals/batches/b']],
     [

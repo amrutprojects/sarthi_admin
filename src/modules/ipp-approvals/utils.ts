@@ -8,13 +8,29 @@ export const BATCHES_PATH = '/ipp-approvals/batches';
 export const applicationPath = (id: string) => `/ipp-approvals/applications/${id}`;
 export const batchPath = (id: string) => `${BATCHES_PATH}/${id}`;
 
-/* The applications a figure of the dashboard counts: every one the user sees (the All list), filtered. */
-export function applicationsPath(filters: { stage?: Stage; past?: PastLevel; batchStatus?: BatchStatus; course?: string } = {}): string {
+/*
+ * The applications a figure of the dashboard counts: every one the user sees (the All list), filtered. centre = the batch's
+ * centre code (the list's URL parameter `centre`).
+ */
+export function applicationsPath(
+  filters: { stage?: Stage; past?: PastLevel; batchStatus?: BatchStatus; course?: string; centre?: string } = {},
+): string {
   const query = new URLSearchParams({ view: 'ALL' });
   for (const [key, value] of Object.entries(filters)) if (value) query.set(key, value);
   return `${APPLICATIONS_PATH}?${query.toString()}`;
 }
-export const batchesPath = (status?: BatchStatus): string => (status ? `${BATCHES_PATH}?status=${status}` : BATCHES_PATH);
+export function batchesPath(filters: { status?: BatchStatus; centre?: string } = {}): string {
+  const query = new URLSearchParams();
+  for (const [key, value] of Object.entries(filters)) if (value) query.set(key, value);
+  const search = query.toString();
+  return search ? `${BATCHES_PATH}?${search}` : BATCHES_PATH;
+}
+
+/* The centre code a list was opened with (URL parameter `centre`); one longer than the API takes (60) reads as "not set". */
+export const centreParam = (text: (key: string) => string): string => {
+  const code = text('centre');
+  return code.length <= 60 ? code : '';
+};
 
 /* Handed to the application's page by a list: the rows around it (Previous / Next) and the list to go back to. */
 export interface ListState {

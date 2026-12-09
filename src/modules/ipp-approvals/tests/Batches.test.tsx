@@ -7,7 +7,7 @@ import { ApiError } from '../../../services/api-client';
 import BatchDetailPage from '../pages/BatchDetailPage';
 import BatchesPage from '../pages/BatchesPage';
 import { ippApprovalsApi } from '../services/ippApprovalsApi';
-import { BATCH_ID, PUNE, SATARA, batch, counts, pageOf, readOnlySummary, resetToasts, row, summary, toasts } from './fixtures';
+import { BATCH_ID, CENTRES, PUNE, SATARA, batch, counts, pageOf, readOnlySummary, resetToasts, row, summary, toasts } from './fixtures';
 import Where from './Where';
 
 const portal = 'admin';
@@ -16,6 +16,7 @@ vi.mock('../services/ippApprovalsApi', () => ({
   ippApprovalsApi: {
     summary: vi.fn(),
     districts: vi.fn(),
+    centres: vi.fn(),
     applications: vi.fn(),
     batches: vi.fn(),
     batch: vi.fn(),
@@ -61,6 +62,7 @@ beforeEach(() => {
   );
   api.batch.mockResolvedValue(batch());
   api.applications.mockResolvedValue(pageOf([row()]));
+  api.centres.mockResolvedValue(CENTRES);
 });
 
 describe('IPP batches — list', () => {
@@ -106,6 +108,33 @@ describe('IPP batches — list', () => {
     expect(screen.getByTestId('where')).toHaveTextContent(`${LIST}?district=${PUNE.id}&q=shiv&sort=receivedAt&dir=ASC&page=2`);
     await userEvent.click(screen.getByRole('button', { name: 'Reset' }));
     expect(screen.getByTestId('where')).toHaveTextContent(`${LIST}?sort=receivedAt&dir=ASC`);
+  });
+
+  it('shows the centre of each batch with its code, and filters by centre in the URL', async () => {
+    renderAt(LIST);
+    const first = (await screen.findByRole('link', { name: 'Pune 1' })).closest('tr') as HTMLElement;
+    expect(within(first).getByText('SHV').closest('td')).toHaveTextContent('Shivajinagar CentreSHV');
+    const centre = screen.getByLabelText('Centre');
+    await waitFor(() =>
+      expect(
+        within(centre)
+          .getAllByRole('option')
+          .map((o) => o.textContent),
+      ).toEqual(['All centres', 'Katraj Centre (KTJ)', 'Shivajinagar Centre (SHV)']),
+    );
+    await userEvent.selectOptions(centre, 'KTJ');
+    expect(screen.getByTestId('where')).toHaveTextContent(`${LIST}?centre=KTJ`);
+    await waitFor(() => expect(api.batches.mock.lastCall?.[0]).toEqual(expect.objectContaining({ centreCode: 'KTJ', page: 1 })));
+    await userEvent.click(screen.getByRole('button', { name: 'Reset' }));
+    expect(screen.getByTestId('where')).toHaveTextContent(new RegExp(`^${LIST}$`));
+    await waitFor(() => expect(api.batches.mock.lastCall?.[0]).toEqual(expect.objectContaining({ centreCode: undefined })));
+  });
+
+  it('opens the batches of the centre the dashboard links to', async () => {
+    renderAt(`${LIST}?centre=SHV`);
+    await screen.findByRole('link', { name: 'Pune 1' });
+    expect(api.batches.mock.lastCall?.[0]).toEqual(expect.objectContaining({ centreCode: 'SHV' }));
+    await waitFor(() => expect(screen.getByLabelText('Centre')).toHaveValue('SHV'));
   });
 
   it('shows the status of each batch, and filters by it', async () => {

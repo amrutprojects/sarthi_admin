@@ -53,7 +53,7 @@ export const row = (over: Partial<ApplicationRow> = {}): ApplicationRow => ({
   stage: 'DIVISION',
   stageLabel: 'With Divisional Officer',
   stageUpdatedAt: '2026-11-20T05:00:00.000Z',
-  batch: { id: BATCH_ID, code: 'IPP-B-0001', name: 'Pune 1' },
+  batch: { id: BATCH_ID, code: 'IPP-B-0001', name: 'Pune 1', centre: { code: 'SHV', name: 'Shivajinagar Centre' } },
   documents: { uploaded: 4, verified: 3 },
   lastEvent: event(),
   canDecide: true,
@@ -154,6 +154,12 @@ export const batch = (over: Partial<BatchRow> = {}): BatchRow => ({
   toDecide: 7,
   ...over,
 });
+
+/* GET /centres: by name. */
+export const CENTRES = [
+  { code: 'KTJ', name: 'Katraj Centre' },
+  { code: 'SHV', name: 'Shivajinagar Centre' },
+];
 
 export const linkState = (over: Partial<LinkState> = {}): LinkState => ({
   enabled: true,

@@ -6,8 +6,9 @@ import type { ApplicationDetail, ApplicationListQuery, BatchListQuery, HeadOffic
 export const ippKeys = {
   all: ['ipp-approvals'] as const,
   summary: ['ipp-approvals', 'summary'] as const,
-  dashboard: ['ipp-approvals', 'dashboard'] as const,
+  dashboard: (centreCode?: string) => ['ipp-approvals', 'dashboard', centreCode ?? ''] as const,
   districts: ['ipp-approvals', 'districts'] as const,
+  centres: ['ipp-approvals', 'centres'] as const,
   applications: (q: ApplicationListQuery) => ['ipp-approvals', 'applications', q] as const,
   application: (id: string) => ['ipp-approvals', 'application', id] as const,
   batches: (q: BatchListQuery) => ['ipp-approvals', 'batches', q] as const,
@@ -19,10 +20,19 @@ export const ippKeys = {
 };
 
 export const useApprovalSummary = () => useQuery({ queryKey: ippKeys.summary, queryFn: () => ippApprovalsApi.summary() });
-export const useDashboardFigures = () => useQuery({ queryKey: ippKeys.dashboard, queryFn: () => ippApprovalsApi.dashboard() });
+/* The figures of one centre when centreCode is given; the previous ones stay on screen while another centre's load. */
+export const useDashboardFigures = (centreCode?: string) =>
+  useQuery({
+    queryKey: ippKeys.dashboard(centreCode),
+    queryFn: () => ippApprovalsApi.dashboard(centreCode),
+    placeholderData: keepPreviousData,
+  });
 
 export const useIppDistricts = (enabled = true) =>
   useQuery({ queryKey: ippKeys.districts, queryFn: () => ippApprovalsApi.districts(), enabled, staleTime: 5 * 60_000 });
+
+export const useIppCentres = (enabled = true) =>
+  useQuery({ queryKey: ippKeys.centres, queryFn: () => ippApprovalsApi.centres(), enabled, staleTime: 5 * 60_000 });
 
 /* Server-paged list; the previous page stays on screen while the next one loads. */
 export const useApplications = (query: ApplicationListQuery) =>

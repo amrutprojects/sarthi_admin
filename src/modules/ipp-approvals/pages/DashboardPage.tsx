@@ -2,14 +2,15 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { Card, PageHead, fmt } from '../../../components/ui';
 import type { Tone } from '../../../types/domain';
 import { useCan } from '../../auth';
+import CentreFilter from '../components/CentreFilter';
 import { DecideAs, ReadOnlyNote } from '../components/DecideAs';
-import { CoepDashboard, DivisionDashboard, HeadOfficeDashboard } from '../components/RoleDashboards';
+import { CentreBreakdown, CoepDashboard, DivisionDashboard, HeadOfficeDashboard } from '../components/RoleDashboards';
 import { ApprovalNav, LoadProblem, Loading } from '../components/common';
 import { useIppCrumbs } from '../hooks/useIppCrumbs';
 import { useApprovalSummary, useBatches, useDashboardFigures } from '../hooks/useIppApprovals';
 import { STAGE_LABEL, STAGE_TONE } from '../labels';
 import { STAGES, type ApplicationView, type ApprovalSummary, type Stage } from '../types/ippApprovals.types';
-import { APPLICATIONS_PATH, BATCHES_PATH, useTitle } from '../utils';
+import { APPLICATIONS_PATH, BATCHES_PATH, centreParam, useTitle } from '../utils';
 
 /* The accent of a figure (styles: .kpi.b, .kpi.g, …) in the tone of its stage badge. */
 const KPI_TONE: Partial<Record<Tone, string>> = { red: 'r', amber: 'a', blue: 'b', violet: 'v', green: 'g' };
@@ -138,8 +139,35 @@ function usePersonas(): { personas: Persona[]; persona: Persona; choose: (p: Per
   const personas = held.length ? held : (['HO'] as Persona[]);
   const asked = params.get('as') as Persona | null;
   const persona = asked && personas.includes(asked) ? asked : personas[0];
-  const choose = (p: Persona) => setParams(p === personas[0] ? {} : { as: p }, { replace: true });
+  /* The chosen centre stays. */
+  const choose = (p: Persona) =>
+    setParams(
+      (prev) => {
+        const next = new URLSearchParams(prev);
+        if (p === personas[0]) next.delete('as');
+        else next.set('as', p);
+        return next;
+      },
+      { replace: true },
+    );
   return { personas, persona, choose };
+}
+
+/* The centre the figures are of (URL parameter `centre`, its code; '' = every centre). */
+function useCentre(): [string, (code: string) => void] {
+  const [params, setParams] = useSearchParams();
+  const centre = centreParam((key) => params.get(key)?.trim() ?? '');
+  const choose = (code: string) =>
+    setParams(
+      (prev) => {
+        const next = new URLSearchParams(prev);
+        if (code) next.set('centre', code);
+        else next.delete('centre');
+        return next;
+      },
+      { replace: true },
+    );
+  return [centre, choose];
 }
 
 /*
@@ -152,7 +180,8 @@ export default function DashboardPage() {
   const meta = PERSONAS[persona];
   useTitle(meta.title);
   const summary = useApprovalSummary();
-  const figures = useDashboardFigures();
+  const [centre, chooseCentre] = useCentre();
+  const figures = useDashboardFigures(centre || undefined);
   const batches = useBatches({ page: 1, limit: 1 });
   const crumbs = useIppCrumbs({ l: 'Dashboard' });
   const Body = persona === 'COEP' ? CoepDashboard : persona === 'DO' ? DivisionDashboard : HeadOfficeDashboard;
@@ -184,9 +213,15 @@ export default function DashboardPage() {
           ))}
         </div>
       ) : null}
+      <div className="filterbar" role="search" aria-label="Dashboard of a centre">
+        <CentreFilter id="ipp-dash-centre" value={centre} onChange={chooseCentre} />
+      </div>
       {figures.data ? (
         <>
-          <Body figures={figures.data} />
+          <Body figures={figures.data} centre={centre || undefined} />
+          <div className="mb14">
+            <CentreBreakdown figures={figures.data} />
+          </div>
           <p className="dash-note">
             Click a figure or a bar to open its list. Attendance, assessments and their scores, certification and placement are not recorded
             in SARTHI yet: they show 0.

@@ -138,7 +138,20 @@ export default function ApplicationsTable({
           },
         ]),
     { key: 'category', label: 'Category', render: (r) => <Wrap>{r.category}</Wrap> },
-    { key: 'centre', label: 'Centre', render: (r) => <Wrap min={88}>{r.centre}</Wrap> },
+    {
+      key: 'centre',
+      label: 'Centre',
+      /* The batch's centre, its code under it; the form's own answer from an API that does not send the batch's. */
+      render: (r) =>
+        r.batch.centre ? (
+          <Wrap min={88}>
+            {r.batch.centre.name}
+            <div className="mono fs12 muted">{r.batch.centre.code}</div>
+          </Wrap>
+        ) : (
+          <Wrap min={88}>{r.centre}</Wrap>
+        ),
+    },
     { key: 'technology', label: 'Technology', render: (r) => <Wrap>{r.technology}</Wrap> },
     {
       key: 'documents',

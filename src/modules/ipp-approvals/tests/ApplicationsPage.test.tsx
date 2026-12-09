@@ -6,7 +6,7 @@ import { renderWithProviders } from '../../../../tests/test-utils';
 import { ApiError } from '../../../services/api-client';
 import ApplicationsPage from '../pages/ApplicationsPage';
 import { ippApprovalsApi } from '../services/ippApprovalsApi';
-import { BATCH_ID, PUNE, batch, event, movedOn, pageOf, readOnlySummary, resetToasts, row, summary, toasts } from './fixtures';
+import { BATCH_ID, CENTRES, PUNE, batch, event, movedOn, pageOf, readOnlySummary, resetToasts, row, summary, toasts } from './fixtures';
 import Where from './Where';
 
 let granted = new Set<string>();
@@ -20,6 +20,7 @@ vi.mock('../services/ippApprovalsApi', () => ({
   ippApprovalsApi: {
     summary: vi.fn(),
     districts: vi.fn(),
+    centres: vi.fn(),
     applications: vi.fn(),
     batch: vi.fn(),
     batchOptions: vi.fn(),
@@ -70,6 +71,7 @@ beforeEach(() => {
   resetToasts();
   api.summary.mockResolvedValue(summary());
   api.districts.mockResolvedValue([{ ...PUNE, code: 'PUN' }]);
+  api.centres.mockResolvedValue(CENTRES);
   api.applications.mockResolvedValue(pageOf([ASHA, RAVI]));
   api.batch.mockResolvedValue(batch());
   api.batchOptions.mockResolvedValue([batch()]);
@@ -247,6 +249,65 @@ describe('IPP applications — list', () => {
     await waitFor(() =>
       expect(lastQuery()).toEqual(expect.objectContaining({ past: undefined, batchStatus: undefined, stage: undefined })),
     );
+  });
+
+  it("shows each row's batch centre with its code, and filters by centre in the URL", async () => {
+    api.batchOptions.mockResolvedValue([
+      batch(),
+      batch({ id: 'b-ktj', code: 'IPP-B-0009', name: 'Katraj 1', centre: { code: 'KTJ', name: 'Katraj Centre' } }),
+    ]);
+    renderAt('/ipp-approvals?view=ALL');
+    const asha = (await screen.findByRole('link', { name: 'Asha Patil' })).closest('tr') as HTMLElement;
+    const centreCell = within(asha).getByText('SHV').closest('td') as HTMLElement;
+    expect(centreCell).toHaveTextContent('Shivajinagar CentreSHV');
+    const centre = screen.getByLabelText('Centre');
+    await waitFor(() =>
+      expect(
+        within(centre)
+          .getAllByRole('option')
+          .map((o) => o.textContent),
+      ).toEqual(['All centres', 'Katraj Centre (KTJ)', 'Shivajinagar Centre (SHV)']),
+    );
+    expect(api.centres).toHaveBeenCalled();
+
+    await userEvent.selectOptions(centre, 'KTJ');
+    expect(screen.getByTestId('where')).toHaveTextContent(/^\/ipp-approvals\?view=ALL&centre=KTJ$/);
+    await waitFor(() => expect(lastQuery()).toEqual(expect.objectContaining({ view: 'ALL', centreCode: 'KTJ', page: 1 })));
+    /* The batches offered are those of the centre. */
+    await userEvent.click(screen.getByLabelText('Batch'));
+    expect(await screen.findByRole('option', { name: 'IPP-B-0009 · Katraj 1' })).toBeInTheDocument();
+    expect(screen.queryByRole('option', { name: 'IPP-B-0001 · Pune 1' })).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole('option', { name: 'IPP-B-0009 · Katraj 1' }));
+    expect(screen.getByTestId('where')).toHaveTextContent(/^\/ipp-approvals\?view=ALL&centre=KTJ&batch=b-ktj$/);
+    /* Another centre drops the batch, as another district does. */
+    await userEvent.selectOptions(centre, 'SHV');
+    expect(screen.getByTestId('where')).toHaveTextContent(/^\/ipp-approvals\?view=ALL&centre=SHV$/);
+    await userEvent.click(screen.getByRole('button', { name: 'Reset' }));
+    expect(screen.getByTestId('where')).toHaveTextContent(/^\/ipp-approvals\?view=ALL$/);
+    await waitFor(() => expect(lastQuery()).toEqual(expect.objectContaining({ centreCode: undefined })));
+  });
+
+  it('opens the centre the dashboard links to, even one the filter does not list', async () => {
+    renderAt('/ipp-approvals?view=ALL&centre=NEW-1');
+    await screen.findByRole('link', { name: 'Asha Patil' });
+    expect(lastQuery()).toEqual(expect.objectContaining({ centreCode: 'NEW-1' }));
+    expect(screen.getByLabelText('Centre')).toHaveValue('NEW-1');
+    expect(screen.getByRole('option', { name: 'Centre NEW-1' })).toBeInTheDocument();
+  });
+
+  it('ignores a centre code longer than the API takes', async () => {
+    renderAt(`/ipp-approvals?view=ALL&centre=${'X'.repeat(61)}`);
+    await screen.findByRole('link', { name: 'Asha Patil' });
+    expect(lastQuery()).toEqual(expect.objectContaining({ centreCode: undefined }));
+    expect(screen.getByLabelText('Centre')).toHaveValue('');
+  });
+
+  it("shows the form's centre when an older API does not send the batch's", async () => {
+    api.applications.mockResolvedValue(pageOf([row({ batch: { id: BATCH_ID, code: 'IPP-B-0001', name: 'Pune 1' } })]));
+    renderAt();
+    const asha = (await screen.findByRole('link', { name: 'Asha Patil' })).closest('tr') as HTMLElement;
+    expect(within(asha).getByText('Shivajinagar Centre')).toBeInTheDocument();
+    expect(within(asha).queryByText('SHV')).not.toBeInTheDocument();
   });
 
   it('searches once, after a pause in typing', async () => {

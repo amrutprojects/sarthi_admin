@@ -28,9 +28,11 @@ import {
   type BatchRow,
   type Stage,
 } from '../types/ippApprovals.types';
+import { centreParam } from '../utils';
 import ApplicationsTable from './ApplicationsTable';
 import ApproveModal from './ApproveModal';
 import BulkBar from './BulkBar';
+import CentreFilter from './CentreFilter';
 import RejectModal from './RejectModal';
 import { LoadProblem, Loading, Notice } from './common';
 
@@ -81,6 +83,8 @@ export default function ApplicationsPanel({ summary, batch, defaultView }: Props
   /* The course a bar of the dashboard opens; no list of them here, so it shows as a filter to remove. */
   const course = batch ? '' : text('course');
   const districtId = batch ? '' : id('district');
+  /* The batch's centre (code), as the dashboard's "By centre" opens it. */
+  const centreCode = batch ? '' : centreParam(text);
   const batchId = batch ? batch.id : id('batch');
   const sortBy = oneOf('sort', SORTS);
   const sortOrder = oneOf('dir', ['ASC', 'DESC'] as const) ?? 'ASC';
@@ -98,6 +102,7 @@ export default function ApplicationsPanel({ summary, batch, defaultView }: Props
     course: course || undefined,
     batchId: batchId || undefined,
     districtId: districtId || undefined,
+    centreCode: centreCode || undefined,
     sortBy,
     sortOrder: sortBy ? sortOrder : undefined,
   });
@@ -110,7 +115,7 @@ export default function ApplicationsPanel({ summary, batch, defaultView }: Props
   const filteredBatch = useBatch(batch ? '' : batchId);
   const chosenBatch = batch ?? filteredBatch.data;
 
-  const scope = [view, search, stage, past, batchStatus, course, districtId, batchId].join('|');
+  const scope = [view, search, stage, past, batchStatus, course, districtId, centreCode, batchId].join('|');
   const decisions = useDecisions(scope);
   const selection = useRowSelection(scope);
   const [approving, setApproving] = useState<ApplicationRow | null>(null);
@@ -123,7 +128,7 @@ export default function ApplicationsPanel({ summary, batch, defaultView }: Props
     ? { TO_DECIDE: batch.toDecide, ALL: batch.students }
     : (summary.views ?? { TO_DECIDE: summary.toDecide, ALL: sum(summary.counts) });
   const otherFilters = !!search || !!stage || !!past || !!batchStatus || !!course;
-  const filtered = otherFilters || !!districtId || (!batch && !!batchId);
+  const filtered = otherFilters || !!districtId || !!centreCode || (!batch && !!batchId);
 
   const label = (s: ReturnType<typeof stageAfterApproval>) => (s ? STAGE_LABEL[s] : null);
 
@@ -143,11 +148,14 @@ export default function ApplicationsPanel({ summary, batch, defaultView }: Props
 
   const reset = () => {
     setSearchInput('');
-    update({ q: '', stage: '', past: '', batchStatus: '', course: '', district: '', batch: '' });
+    update({ q: '', stage: '', past: '', batchStatus: '', course: '', district: '', centre: '', batch: '' });
   };
+  /* The batches of the chosen district, and of the chosen centre. */
   const batchChoices = [
     { value: '', label: 'All batches' },
-    ...(batchOptions.data ?? []).map((b) => ({ value: b.id, label: `${b.code} · ${b.name}` })),
+    ...(batchOptions.data ?? [])
+      .filter((b) => !centreCode || b.centre.code === centreCode)
+      .map((b) => ({ value: b.id, label: `${b.code} · ${b.name}` })),
   ];
   if (batchId && !batchChoices.some((o) => o.value === batchId)) {
     batchChoices.push({
@@ -266,6 +274,7 @@ export default function ApplicationsPanel({ summary, batch, defaultView }: Props
                 {districtId && !districts.some((d) => d.id === districtId) ? <option value={districtId}>Selected district</option> : null}
               </select>
             </div>
+            <CentreFilter id="ipp-centre" value={centreCode} onChange={(centre) => update({ centre, batch: '' })} />
             <div className="fld">
               <label htmlFor="ipp-batch">Batch</label>
               <SearchableSelect

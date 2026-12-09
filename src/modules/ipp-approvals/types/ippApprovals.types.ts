@@ -29,6 +29,19 @@ export interface District extends NamedRef {
   code: string;
 }
 
+/* A centre of IPP, by the code IPP sends with each batch (a batch has one centre). GET /centres lists them for the filters. */
+export interface Centre {
+  code: string;
+  name: string;
+}
+
+/* A centre's figures on the dashboard: its forms (enrolled = final approved) and batches, counted as the other figures. */
+export interface CentreFigures extends Centre {
+  applications: number;
+  enrolled: number;
+  batches: number;
+}
+
 export interface ApprovalSummary {
   /* The stages the signed-in user decides; empty = read-only. */
   stages: Stage[];
@@ -58,6 +71,8 @@ export interface DashboardFigures {
   inTraining: number;
   /* By the batch's technology; enrolled = final approved. */
   courses: { name: string; applications: number; enrolled: number }[];
+  /* By the batch's centre, by name. Absent from an older API. */
+  centres?: CentreFigures[];
   /*
    * Of each figure, how many the user may open (the list behind it shows only these): fewer for a level that sees the
    * forms only once they reach it (a Head Officer). Absent from an older API: all of them.
@@ -86,12 +101,14 @@ export interface ApplicationRow {
   /* Of the batch. */
   district: NamedRef;
   category: string | null;
+  /* As the form says; batch.centre is the batch's. */
   centre: string | null;
   technology: string | null;
   stage: Stage;
   stageLabel: string;
   stageUpdatedAt: string;
-  batch: { id: string; code: string; name: string };
+  /* centre: absent from an older API. */
+  batch: { id: string; code: string; name: string; centre?: Centre };
   documents: { uploaded: number; verified: number };
   lastEvent: ApprovalEvent | null;
   /* By the signed-in user, now. */
@@ -169,6 +186,8 @@ export interface ApplicationListQuery {
   course?: string;
   batchId?: string;
   districtId?: string;
+  /* The batch's centre code (GET /centres). */
+  centreCode?: string;
   sortBy?: ApplicationSort;
   sortOrder?: SortOrder;
 }
@@ -178,7 +197,7 @@ export interface BatchRow {
   code: string;
   name: string;
   district: NamedRef;
-  centre: { code: string; name: string };
+  centre: Centre;
   size: number;
   startDate: string | null;
   endDate: string | null;
@@ -203,6 +222,7 @@ export interface BatchListQuery {
   search?: string;
   status?: BatchStatus;
   districtId?: string;
+  centreCode?: string;
   sortBy?: BatchSort;
   sortOrder?: SortOrder;
 }

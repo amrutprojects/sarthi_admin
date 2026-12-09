@@ -9,7 +9,8 @@ import { HBars, MeterList, MonthLine, PairBars, TargetMeter, type Series } from 
  * The dashboards of the Head Office, the COEP and the Divisional Officer. Their figures come from GET /dashboard; what
  * SARTHI does not record (attendance, assessments and their scores, certification, placement) shows 0, and the note
  * under the charts says so. The placement target is the programme's 80%. A figure SARTHI records opens its list (the
- * applications or batches it counts); one it does not record opens nothing.
+ * applications or batches it counts); one it does not record opens nothing. With a centre chosen (centre = its code) every
+ * figure is of that centre, and the list it opens is filtered by it.
  */
 const NOT_RECORDED = 0;
 const PLACEMENT_TARGET = 80;
@@ -72,7 +73,13 @@ function Tile({
   );
 }
 
-function Pipeline({ figures }: { figures: DashboardFigures }) {
+/* The figures, and the centre they are of (its code; undefined = every centre). */
+interface FiguresProps {
+  figures: DashboardFigures;
+  centre?: string;
+}
+
+function Pipeline({ figures, centre }: FiguresProps) {
   const p = figures.pipeline;
   const row = (label: string, key: Open, value: number, to: string, what: string) => ({
     label,
@@ -85,23 +92,29 @@ function Pipeline({ figures }: { figures: DashboardFigures }) {
       <HBars
         label="Approval pipeline"
         rows={[
-          row('Applications', 'received', p.received, applicationsPath(), 'every application'),
+          row('Applications', 'received', p.received, applicationsPath({ centre }), 'every application'),
           row(
             'Auditor approved',
             'auditorApproved',
             p.auditorApproved,
-            applicationsPath({ past: 'AUDITOR' }),
+            applicationsPath({ past: 'AUDITOR', centre }),
             'the forms the Auditor approved',
           ),
           row(
             'Division approved',
             'divisionApproved',
             p.divisionApproved,
-            applicationsPath({ past: 'DIVISION' }),
+            applicationsPath({ past: 'DIVISION', centre }),
             'the forms the Divisional Officers approved',
           ),
-          row('COEP approved', 'coepApproved', p.coepApproved, applicationsPath({ past: 'COEP' }), 'the forms the COEP approved'),
-          row('SARTHI HO approved', 'finalApproved', p.finalApproved, applicationsPath({ stage: 'APPROVED' }), 'the final approved forms'),
+          row('COEP approved', 'coepApproved', p.coepApproved, applicationsPath({ past: 'COEP', centre }), 'the forms the COEP approved'),
+          row(
+            'SARTHI HO approved',
+            'finalApproved',
+            p.finalApproved,
+            applicationsPath({ stage: 'APPROVED', centre }),
+            'the final approved forms',
+          ),
         ]}
       />
     </Card>
@@ -117,28 +130,28 @@ function Placement() {
 }
 
 /* Applications, Approved, Batches, Avg. attendance, Certified, Placed. */
-function ProgrammeTiles({ figures }: { figures: DashboardFigures }) {
+function ProgrammeTiles({ figures, centre }: FiguresProps) {
   return (
     <div className="dash-kpis mb14">
       <Tile
         label="Applications"
         value={figures.pipeline.received}
         sub="Received from IPP"
-        to={applicationsPath()}
+        to={applicationsPath({ centre })}
         open={opens(figures, 'received', figures.pipeline.received, 'every application')}
       />
       <Tile
         label="Approved"
         value={figures.pipeline.finalApproved}
         sub="Final approved"
-        to={applicationsPath({ stage: 'APPROVED' })}
+        to={applicationsPath({ stage: 'APPROVED', centre })}
         open={opens(figures, 'finalApproved', figures.pipeline.finalApproved, 'the final approved applications')}
       />
       <Tile
         label="Batches"
         value={figures.batches.total}
         sub={`${fmt(figures.batches.ongoing)} ongoing · ${fmt(figures.batches.ended)} ended`}
-        to={batchesPath()}
+        to={batchesPath({ centre })}
         open={opens(figures, 'batches', figures.batches.total, 'the batches')}
       />
       <Tile label="Avg. attendance" value={`${NOT_RECORDED}%`} sub="Not recorded yet" />
@@ -151,12 +164,12 @@ function ProgrammeTiles({ figures }: { figures: DashboardFigures }) {
 const zeros = (labels: string[]) => labels.map((label) => ({ label, values: [NOT_RECORDED, NOT_RECORDED] as [number, number] }));
 
 /* Statewide: the pipeline, certified vs placed by division, placement against the target. */
-export function HeadOfficeDashboard({ figures }: { figures: DashboardFigures }) {
+export function HeadOfficeDashboard({ figures, centre }: FiguresProps) {
   return (
     <>
-      <ProgrammeTiles figures={figures} />
+      <ProgrammeTiles figures={figures} centre={centre} />
       <div className="dash-charts">
-        <Pipeline figures={figures} />
+        <Pipeline figures={figures} centre={centre} />
         <Card title="Division-wise: certified vs placed">
           <PairBars label="Division-wise: certified vs placed" series={[CERTIFIED, PLACED]} rows={zeros(DIVISIONS)} />
         </Card>
@@ -167,13 +180,13 @@ export function HeadOfficeDashboard({ figures }: { figures: DashboardFigures }) 
 }
 
 /* The officer's districts (all divisions for a user not limited to districts): the same figures, district by district. */
-export function DivisionDashboard({ figures }: { figures: DashboardFigures }) {
+export function DivisionDashboard({ figures, centre }: FiguresProps) {
   const districts = figures.districts;
   return (
     <>
-      <ProgrammeTiles figures={figures} />
+      <ProgrammeTiles figures={figures} centre={centre} />
       <div className="dash-charts">
-        <Pipeline figures={figures} />
+        <Pipeline figures={figures} centre={centre} />
         {districts ? (
           <Card title="District-wise: certified vs placed">
             {districts.length ? (
@@ -198,10 +211,10 @@ export function DivisionDashboard({ figures }: { figures: DashboardFigures }) {
 }
 
 /* Training, assessment and certification: ongoing batches, candidates in training, courses, attendance, certification. */
-export function CoepDashboard({ figures }: { figures: DashboardFigures }) {
+export function CoepDashboard({ figures, centre }: FiguresProps) {
   const pending = Math.max(0, figures.inTraining - NOT_RECORDED);
   /* In training: final approved, in an ongoing batch. Pending: of them, not certified (certification is not recorded: all). */
-  const inTraining = applicationsPath({ stage: 'APPROVED', batchStatus: 'ONGOING' });
+  const inTraining = applicationsPath({ stage: 'APPROVED', batchStatus: 'ONGOING', centre });
   const training = opens(figures, 'inTraining', figures.inTraining, 'the candidates in training');
   return (
     <>
@@ -210,7 +223,7 @@ export function CoepDashboard({ figures }: { figures: DashboardFigures }) {
           label="Batches ongoing"
           value={figures.batches.ongoing}
           sub={`of ${fmt(figures.batches.total)} · ${fmt(figures.batches.ended)} ended`}
-          to={batchesPath('ONGOING')}
+          to={batchesPath({ status: 'ONGOING', centre })}
           open={opens(figures, 'ongoing', figures.batches.ongoing, 'the ongoing batches')}
         />
         <Tile
@@ -234,7 +247,7 @@ export function CoepDashboard({ figures }: { figures: DashboardFigures }) {
               rows={figures.courses.map((c) => ({
                 label: c.name,
                 values: [c.enrolled, NOT_RECORDED] as [number, number],
-                to: applicationsPath({ stage: 'APPROVED', course: c.name }),
+                to: applicationsPath({ stage: 'APPROVED', course: c.name, centre }),
                 hint: `Open the enrolled of ${c.name}`,
               }))}
             />
@@ -260,5 +273,63 @@ export function CoepDashboard({ figures }: { figures: DashboardFigures }) {
         </Card>
       </div>
     </>
+  );
+}
+
+/*
+ * By centre (GET /dashboard's centres): each centre's applications, enrolled (final approved) and batches, over the same
+ * scope as the figures above. A centre opens its applications; its enrolled and its batches open those lists.
+ */
+export function CentreBreakdown({ figures }: { figures: DashboardFigures }) {
+  const centres = figures.centres;
+  if (!centres) return null;
+  return (
+    <Card title="By centre" sub="Applications, enrolled and batches of each centre · click to open" flush>
+      {centres.length ? (
+        <div className="tbl-wrap">
+          <table className="tbl" aria-label="By centre">
+            <thead>
+              <tr>
+                <th>Centre</th>
+                <th className="tw-text-right">Applications</th>
+                <th className="tw-text-right">Enrolled</th>
+                <th className="tw-text-right">Batches</th>
+              </tr>
+            </thead>
+            <tbody>
+              {centres.map((c) => (
+                <tr key={c.code} className="norow">
+                  <td>
+                    <Link to={applicationsPath({ centre: c.code })} className="lnk" title={`Open the applications of ${c.name}`}>
+                      {c.name}
+                    </Link>
+                    <div className="mono fs12 muted">{c.code}</div>
+                  </td>
+                  <td className="tw-text-right">{fmt(c.applications)}</td>
+                  <td className="tw-text-right">
+                    <Link
+                      to={applicationsPath({ stage: 'APPROVED', centre: c.code })}
+                      className="lnk"
+                      title={`Open the enrolled of ${c.name}`}
+                    >
+                      {fmt(c.enrolled)}
+                      <span className="tw-sr-only"> enrolled at {c.name}</span>
+                    </Link>
+                  </td>
+                  <td className="tw-text-right">
+                    <Link to={batchesPath({ centre: c.code })} className="lnk" title={`Open the batches of ${c.name}`}>
+                      {fmt(c.batches)}
+                      <span className="tw-sr-only"> batches of {c.name}</span>
+                    </Link>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      ) : (
+        <p className="muted fs12 tw-m-0 tw-p-4">No centre yet: centres appear when IPP sends batches.</p>
+      )}
+    </Card>
   );
 }
